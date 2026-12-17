@@ -202,19 +202,6 @@ const copyrightCompanyName = defineModel<string | undefined>(
     default: undefined,
   },
 );
-const copyrightCompanySiteLink = defineModel<string | undefined>(
-  'copyrightCompanySiteLink',
-  { default: undefined },
-);
-const copyrightDate = defineModel<string | undefined>('copyrightDate', {
-  default: undefined,
-});
-const copyrightIcp = defineModel<string | undefined>('copyrightIcp', {
-  default: undefined,
-});
-const copyrightIcpLink = defineModel<string | undefined>('copyrightIcpLink', {
-  default: undefined,
-});
 
 const shortcutKeysEnable = defineModel<boolean>('shortcutKeysEnable');
 const shortcutKeysGlobalSearch = defineModel<boolean>(
@@ -615,11 +602,7 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
             >
               <Copyright
                 v-model:copyright-company-name="copyrightCompanyName"
-                v-model:copyright-company-site-link="copyrightCompanySiteLink"
-                v-model:copyright-date="copyrightDate"
                 v-model:copyright-enable="copyrightEnable"
-                v-model:copyright-icp="copyrightIcp"
-                v-model:copyright-icp-link="copyrightIcpLink"
                 :disabled="!footerEnable"
               />
             </Block>
