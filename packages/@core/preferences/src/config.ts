@@ -119,12 +119,15 @@ const defaultPreferences: Preferences = {
   theme: {
     builtinType: 'default',
     colorDestructive: 'hsl(348 100% 61%)',
-    colorPrimary: 'hsl(212 100% 45%)',
+    colorPrimary: 'hsl(225 91.3% 55.1%)',
     colorSuccess: 'hsl(144 57% 58%)',
     colorWarning: 'hsl(42 84% 61%)',
-    mode: 'dark',
+    mode: 'light',
     radius: '0.5',
-    fontSize: 16,
+    // 与「专业科技」风格基准字号一致（design-tokens/professional-tech.css）。
+    // 注意：此值会由 update-css-variables.ts 以 inline style 注入，
+    // 优先级高于 CSS 变量声明，改 CSS 无效，必须改这里。
+    fontSize: 14,
     semiDarkHeader: false,
     semiDarkSidebar: false,
     semiDarkSidebarSub: false,

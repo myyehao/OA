@@ -1,0 +1,143 @@
+/**
+ * 专业科技风格（冷灰蓝 / 信息密 / 数字清楚）
+ * 作为风格覆盖层，统一覆盖默认浅色主题的设计变量。
+ * 布局与文案不变，只调整配色、字体、圆角、阴影与数字排版。
+ *
+ * 【选择器说明】
+ * 本文件在 default.css、dark.css 之后引入，需同时满足：
+ *   1. 浅色态：html 上只会 toggle `dark` 类，不存在 `light` 类，
+ *      因此不能依赖 `.light` 选择器，必须用 `:root:not(.dark)` 精确命中浅色态，
+ *      否则浅色变量会污染暗色态。
+ *   2. 暗色态：`:root:not(.dark)` 不匹配，需由 `.dark` 块补齐同等语义的变量，
+ *      否则暗色模式会回退到 default.css/dark.css 的通用配色，出现风格断层。
+ *   3. `:root` 不带 `:not(.dark)` 限定时会覆盖 dark.css 的 `.dark` 块（同权重、后引入），
+ *      故此处一律使用 `:root:not(.dark)`。
+ */
+
+/* ============================
+ * 浅色态：专业科技
+ * ============================ */
+:root:not(.dark) {
+  /* 字体：标题与正文使用同一无衬线字体栈，标题字重 600 由各组件控制 */
+  --font-family:
+    'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', system-ui,
+    sans-serif;
+  --font-size-base: 14px;
+  --menu-font-size: 14px;
+
+  /* 底色 / 卡片 / 文字 */
+  --background: 220 42.9% 97.3%; /* #F5F7FB */
+  --background-deep: 220 42.9% 97.3%;
+  --card: 0 0% 100%; /* #FFFFFF */
+  --card-foreground: 222 47.4% 11.2%; /* #0F172A */
+  --foreground: 222 47.4% 11.2%; /* #0F172A */
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47.4% 11.2%;
+
+  /* 次要文字 / 分隔线 */
+  --muted: 220 42.9% 97.3%;
+  --muted-foreground: 216 19% 41.2%; /* #55657D */
+  --border: 214 31.8% 91.4%; /* #E2E8F0 */
+  --input: 214 31.8% 91.4%;
+  --input-placeholder: 216 19% 50%;
+  --input-background: 0 0% 100%;
+
+  /* 主色：#2457F5，白字 */
+  --primary: 225 91.3% 55.1%;
+  --primary-foreground: 0 0% 100%;
+  --ring: 225 91.3% 55.1%;
+
+  /* 点缀色：#0F8F8E（图形 / 大字 / 小色点） */
+  --accent-brand: 180 81% 31%;
+  --accent-brand-foreground: 0 0% 100%;
+
+  /* 侧边栏 / 顶栏跟随底色与卡片 */
+  --sidebar: 0 0% 100%;
+  --sidebar-deep: 0 0% 100%;
+  --menu: 0 0% 100%;
+  --header: 0 0% 100%;
+
+  /* 圆角 8px */
+  --radius: 8px;
+
+  /* 卡片阴影 0 1px 3px rgba(15,23,42,.08) */
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* ============================
+ * 暗色态：专业科技（冷灰蓝深色版）
+ * 与浅色态保持同一色相体系，仅整体压暗，保证暗色模式切换无断层
+ * ============================ */
+.dark {
+  /* 字体与浅色态一致 */
+  --font-family:
+    'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', system-ui,
+    sans-serif;
+  --font-size-base: 14px;
+  --menu-font-size: 14px;
+
+  /* 底色 / 卡片 / 文字：冷灰蓝深色梯度 */
+  --background: 222 47.4% 8%; /* #0B1120 附近 */
+  --background-deep: 222 50% 6%;
+  --card: 222 40% 11.5%;
+  --card-foreground: 210 40% 96%;
+  --foreground: 210 40% 96%;
+  --popover: 222 40% 13%;
+  --popover-foreground: 210 40% 96%;
+
+  /* 次要文字 / 分隔线 */
+  --muted: 220 30% 16%;
+  --muted-foreground: 215 20% 65%;
+  --border: 217 25% 22%;
+  --input: 217 25% 22%;
+  --input-placeholder: 215 16% 55%;
+  --input-background: 222 40% 13%;
+
+  /* 主色：暗底上提亮，保证按钮文字对比度 */
+  --primary: 225 91.3% 62%;
+  --primary-foreground: 222 47.4% 8%;
+  --ring: 225 91.3% 62%;
+
+  /* 点缀色：暗底上适度提亮 */
+  --accent-brand: 180 55% 45%;
+  --accent-brand-foreground: 222 47.4% 8%;
+
+  /* 侧边栏 / 顶栏 */
+  --sidebar: 222 45% 10%;
+  --sidebar-deep: 222 50% 7%;
+  --menu: 222 45% 10%;
+  --header: 222 45% 10%;
+
+  /* 圆角 8px */
+  --radius: 8px;
+
+  /* 暗色下的卡片阴影更重以拉开层次 */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* 字体：正文使用风格字体栈（html 采用 data-theme 标记而非 .light 类，故不依赖 .light） */
+html,
+body {
+  font-family: var(--font-family);
+}
+
+/* 标题使用 600 字重（限定语义标题与显式标题类，避免影响正文与按钮） */
+:where(h1, h2, h3, h4, h5, h6, .text-title) {
+  font-family: var(--font-family);
+  font-weight: 600;
+}
+
+/* 数字等宽：表格单元格与显式数字类 */
+:where(.tabular-nums, [data-numeric], td.num, .text-num) {
+  font-variant-numeric: tabular-nums;
+}
+
+:where(table) :where(td, th) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 表格行高 46px（落在 44–48 区间）：仅作用于数据表格行 */
+:where(.vxe-table) :where(.vxe-body--row) td,
+:where(.ant-table) :where(.ant-table-tbody > tr > td) {
+  height: 46px;
+}

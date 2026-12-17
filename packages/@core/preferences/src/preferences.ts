@@ -147,6 +147,12 @@ class PreferenceManager {
       this.initialPreferences, // 初始设置仅补齐缺失字段
     );
 
+    // 应用名始终以环境变量（初始配置）为准，避免浏览器缓存里的旧名称（如旧品牌名）覆盖新标题
+    mergedPreference.app = {
+      ...mergedPreference.app,
+      name: this.initialPreferences.app.name,
+    };
+
     // 更新偏好设置
     this.updatePreferences(mergedPreference);
 

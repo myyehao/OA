@@ -52,6 +52,7 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   /* Box Shadow */
+  --shadow-card: 0 1px 3px rgb(15 23 42 / 8%);
   --shadow-float:
     0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
     0 9px 28px 8px rgb(0 0 0 / 5%);
@@ -119,6 +120,10 @@
   --color-primary-text: hsl(var(--primary-500));
   --color-primary-text-active: hsl(var(--primary-700));
   --color-primary-text-hover: hsl(var(--primary-600));
+
+  /* 点缀色：#0F8F8E，用于图形、大数字、小色点 */
+  --color-accent-brand: hsl(var(--accent-brand));
+  --color-accent-brand-foreground: hsl(var(--accent-brand-foreground));
 
   /* ===== Destructive Palette ===== */
 
