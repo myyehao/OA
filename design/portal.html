@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN" data-state="home">
+<head>
+  <meta charset="utf-8">
+  <meta name="dsh-design" content="web 1440x900">
+  <meta name="dsh-states" content="home:应用中心, detail:功能详情">
+  <title>应用中心 · 企业管理中台</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-logo">企</span> 企业管理中台</div>
+  <nav class="nav-links">
+    <a href="#" class="on">应用中心</a>
+    <a href="#">工作台</a>
+    <a href="#">消息</a>
+  </nav>
+  <label class="global-search">
+    <svg class="icon"><use href="icons.svg#ic-tabler-search-outline"></use></svg>
+    <input type="search" id="search" placeholder="搜索功能，如「订单」" aria-label="搜索功能">
+    <kbd>⌘ K</kbd>
+  </label>
+  <div class="top-actions">
+    <button class="icon-btn badge" title="通知" aria-label="通知"><svg class="icon"><use href="icons.svg#ic-tabler-bell-outline"></use></svg></button>
+    <div class="avatar" title="管理员">管</div>
+  </div>
+</header>
+
+<!-- 首页：分组卡片入口 -->
+<section class="view active" id="homeView">
+  <main class="portal">
+    <div class="hero">
+      <div>
+        <h1>早上好，Administrator</h1>
+        <p>所有功能按业务归拢，点开即用；不用再在长长的左侧菜单里找入口。</p>
+      </div>
+      <div class="hero-meta">
+        <div><b>12</b><span>常用入口</span></div>
+        <div><b>36</b><span>待办事项</span></div>
+      </div>
+    </div>
+
+    <div class="fav-bar" id="favBar">
+      <span class="fav-label">常用</span>
+      <button class="chip" data-key="workbench"><svg class="icon"><use href="icons.svg#ic-tabler-gauge-outline"></use></svg>工作台首页</button>
+      <button class="chip" data-key="customer"><svg class="icon"><use href="icons.svg#ic-tabler-users-outline"></use></svg>客户管理</button>
+      <button class="chip" data-key="order"><svg class="icon"><use href="icons.svg#ic-tabler-shopping-cart-outline"></use></svg>订单管理</button>
+      <button class="chip" data-key="data"><svg class="icon"><use href="icons.svg#ic-tabler-chart-line-outline"></use></svg>数据报表</button>
+    </div>
+
+    <div id="groups"></div>
+  </main>
+</section>
+
+<!-- 详情视图：点击卡片后进入 -->
+<section class="view" id="detailView">
+  <main class="detail">
+    <button class="back" id="backBtn"><svg class="icon"><use href="icons.svg#ic-tabler-chevron-left-outline"></use></svg> 返回应用中心</button>
+    <div class="detail-head">
+      <div class="detail-icon" id="detailIcon"></div>
+      <div><h1 id="detailTitle"></h1><p id="detailDesc"></p></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on">全部</button>
+      <button class="tab">待处理</button>
+      <button class="tab">已完成</button>
+    </div>
+    <div class="panel-box">
+      <table class="table">
+        <thead><tr><th>编号</th><th>名称</th><th>负责人</th><th>状态</th><th>更新时间</th></tr></thead>
+        <tbody id="detailRows"></tbody>
+      </table>
+    </div>
+  </main>
+</section>
+
+<script>
+  var groups = [
+    { name: '概览', desc: '经营全貌与日常待办', items: [
+      { key: 'workbench', title: '工作台首页', desc: '今日指标、趋势与最近动态', icon: 'gauge-outline', color: 'primary', count: '' },
+      { key: 'todo', title: '待办事项', desc: '集中处理分配给我的任务', icon: 'home-outline', color: 'teal', count: '12' }
+    ]},
+    { name: '客户与销售', desc: '从线索到成交的客户管理', items: [
+      { key: 'customer', title: '客户管理', desc: '客户档案、分组与跟进记录', icon: 'users-outline', color: 'primary', count: '' },
+      { key: 'order', title: '订单管理', desc: '订单、退换货与发货跟踪', icon: 'shopping-cart-outline', color: 'orange', count: '36' },
+      { key: 'goods', title: '商品管理', desc: '商品、分类、库存与价格', icon: 'package-outline', color: 'teal', count: '' }
+    ]},
+    { name: '分析与设置', desc: '数据洞察与系统配置', items: [
+      { key: 'data', title: '数据报表', desc: '经营看板、销售与客户分析', icon: 'chart-line-outline', color: 'primary', count: '' },
+      { key: 'setting', title: '系统设置', desc: '账号、角色权限与字典配置', icon: 'settings-outline', color: 'orange', count: '' }
+    ]}
+  ];
+
+  function iconSvg(name) { return '<svg class="icon"><use href="icons.svg#ic-tabler-' + name + '"></use></svg>'; }
+
+  function renderGroups(filter) {
+    var host = document.getElementById('groups');
+    host.innerHTML = '';
+    var has = false;
+    groups.forEach(function (g) {
+      var items = g.items.filter(function (it) { return !filter || it.title.indexOf(filter) >= 0 || it.desc.indexOf(filter) >= 0; });
+      if (!items.length) return;
+      has = true;
+      var sec = document.createElement('section'); sec.className = 'group';
+      sec.innerHTML = '<div class="group-head"><h2>' + g.name + '</h2><span>' + g.desc + '</span></div>';
+      var grid = document.createElement('div'); grid.className = 'grid';
+      items.forEach(function (it) {
+        var b = document.createElement('button'); b.className = 'card'; b.setAttribute('data-key', it.key);
+        b.innerHTML =
+          (it.count ? '<span class="card-badge">' + it.count + '</span>' : '') +
+          '<span class="card-icon ' + (it.color === 'primary' ? '' : it.color) + '">' + iconSvg(it.icon) + '</span>' +
+          '<span class="card-title">' + it.title + '</span>' +
+          '<span class="card-desc">' + it.desc + '</span>';
+        grid.appendChild(b);
+      });
+      sec.appendChild(grid); host.appendChild(sec);
+    });
+    if (!has) { host.innerHTML = '<p class="empty">没有匹配的功能，换个关键词试试。</p>'; }
+  }
+  renderGroups('');
+
+  // 搜索过滤
+  document.getElementById('search').addEventListener('input', function (e) { renderGroups(e.target.value.trim()); });
+
+  var homeView = document.getElementById('homeView');
+  var detailView = document.getElementById('detailView');
+  var detailTitle = document.getElementById('detailTitle');
+  var detailDesc = document.getElementById('detailDesc');
+  var detailIcon = document.getElementById('detailIcon');
+  var detailRows = document.getElementById('detailRows');
+
+  function openDetail(key) {
+    var item = null;
+    groups.forEach(function (g) { g.items.forEach(function (it) { if (it.key === key) item = it; }); });
+    if (!item) return;
+    detailTitle.textContent = item.title;
+    detailDesc.textContent = item.desc;
+    detailIcon.className = 'detail-icon ' + (item.color === 'primary' ? '' : item.color);
+    detailIcon.innerHTML = iconSvg(item.icon);
+    detailRows.innerHTML =
+      '<tr><td>SO-20241216-008</td><td>示例记录 A</td><td>张伟</td><td><span class="tag green">已完成</span></td><td>10:24</td></tr>' +
+      '<tr><td>SO-20241216-007</td><td>示例记录 B</td><td>李娜</td><td><span class="tag blue">处理中</span></td><td>09:58</td></tr>' +
+      '<tr><td>SO-20241216-006</td><td>示例记录 C</td><td>王强</td><td><span class="tag orange">待付款</span></td><td>09:31</td></tr>';
+    homeView.classList.remove('active'); detailView.classList.add('active');
+    document.documentElement.setAttribute('data-state', 'detail');
+  }
+  function goHome() {
+    detailView.classList.remove('active'); homeView.classList.add('active');
+    document.documentElement.setAttribute('data-state', 'home');
+  }
+
+  // 卡片点击（事件委托，覆盖动态渲染与常用区）
+  document.addEventListener('click', function (e) {
+    var target = e.target.closest('.card, .chip');
+    if (target) { openDetail(target.getAttribute('data-key')); }
+  });
+  document.getElementById('backBtn').addEventListener('click', goHome);
+
+  // 直接用 ?state=detail 打开时，填充默认详情内容
+  (function initByState() {
+    var params = new URLSearchParams(location.search);
+    var state = params.get('state') || document.documentElement.getAttribute('data-state');
+    if (state === 'detail') {
+      document.documentElement.setAttribute('data-state', 'detail');
+      openDetail('order');
+    }
+  })();
+</script>
+</body>
+</html>

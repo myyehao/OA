@@ -1,0 +1,31 @@
+/* 风格 A · 专业科技（冷灰蓝 / 信息密 / 数字清楚） */
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --muted: #55657d;
+  --subtle: #5b6b82;
+  --line: #e2e8f0;
+  --primary: #2457f5;
+  --primary-soft: #eaf0ff;
+  --accent: #0f8f8e;
+  --accent-ink: #0b6f6e;
+  --accent-soft: #e6f6f5;
+  --warn: #c2410c;
+  --warn-soft: #fff2e8;
+  --danger: #ef4444;
+  --avatar-bg: #dbe6ff;
+  --dot: #cbd5e1;
+  --on-primary: #ffffff;
+  --link: #41506b;
+  --hover-line: #b9c8ff;
+  --shadow-hover: 0 8px 20px rgba(15, 23, 42, .10);
+  --nav-bg: #111827;
+  --nav-text: #9aa7bd;
+  --tag-gray-ink: #475569;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .04);
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --font: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+}

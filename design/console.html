@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="dsh-design" content="web 1440x900">
+  <title>客户管理 · 企业管理中台</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="console.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- 顶栏：一级业务模块 -->
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle" title="菜单" aria-label="菜单"><svg class="icon"><use href="icons.svg#ic-tabler-menu-outline"></use></svg></button>
+    <div class="brand"><span class="brand-logo">企</span> 企业管理中台</div>
+    <nav class="topnav" id="topnav"></nav>
+    <div class="top-right">
+      <label class="top-search">
+        <svg class="icon"><use href="icons.svg#ic-tabler-search-outline"></use></svg>
+        <input type="search" placeholder="搜索菜单 / 数据" aria-label="搜索">
+      </label>
+      <button class="top-icon" title="通知" aria-label="通知"><svg class="icon"><use href="icons.svg#ic-tabler-bell-outline"></use></svg><i class="dot"></i></button>
+      <div class="top-avatar" title="管理员">管</div>
+    </div>
+  </header>
+
+  <div class="body">
+    <!-- 左侧：当前模块子菜单 -->
+    <aside class="side" id="side">
+      <div class="side-mods" id="sideMods"></div>
+      <div class="side-title" id="sideTitle">客户管理</div>
+      <div id="sideGroups"></div>
+    </aside>
+
+    <main class="main">
+      <!-- 多标签页 -->
+      <div class="tabs-bar" id="tabsBar"></div>
+
+      <div class="page">
+        <div class="crumb">客户管理 / <b id="crumbLeaf">客户列表</b></div>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="pageTitle">客户列表</h1>
+            <p class="page-desc" id="pageDesc">管理客户档案、跟进记录与分组，支持批量导入导出。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-default" id="btnExport"><svg class="icon"><use href="icons.svg#ic-tabler-download-outline"></use></svg>导出</button>
+            <button class="btn btn-primary" id="btnAdd"><svg class="icon"><use href="icons.svg#ic-tabler-plus-outline"></use></svg>新建客户</button>
+          </div>
+        </div>
+
+        <!-- 查询区 -->
+        <div class="filter">
+          <div class="filter-row">
+            <div class="field"><label>客户名称</label><input type="text" id="fName" placeholder="请输入客户名称"></div>
+            <div class="field"><label>手机号</label><input type="text" placeholder="请输入手机号"></div>
+            <div class="field"><label>客户状态</label>
+              <select><option>全部</option><option>跟进中</option><option>已成交</option><option>未跟进</option></select>
+            </div>
+            <div class="filter-btns">
+              <button class="btn btn-default" id="btnReset">重置</button>
+              <button class="btn btn-primary" id="btnSearch"><svg class="icon"><use href="icons.svg#ic-tabler-search-outline"></use></svg>搜索</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 数据表格 -->
+        <div class="table-card">
+          <div class="table-toolbar">
+            <span class="count" id="countText">共 4 条</span>
+            <span class="spacer"></span>
+            <button class="tb-icon" title="刷新"><svg class="icon"><use href="icons.svg#ic-tabler-refresh-outline"></use></svg></button>
+            <button class="tb-icon" title="列设置"><svg class="icon"><use href="icons.svg#ic-tabler-settings-outline"></use></svg></button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th><input class="chk" type="checkbox" id="chkAll" aria-label="全选"></th>
+                <th>客户名称</th><th>联系人</th><th>手机号</th><th>状态</th><th>来源</th><th>创建时间</th><th>操作</th>
+              </tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span>共 4 条</span>
+            <div class="pages">
+              <button class="pg">‹</button><button class="pg on">1</button><button class="pg">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  // 一级模块 → 子菜单（每个模块只展示自己的子项）
+  var modules = {
+    customer: { name: '客户管理', groups: [
+      { t: '客户', items: [
+        { k: 'customer-list', n: '客户列表' }, { k: 'customer-group', n: '客户分组' }, { k: 'follow', n: '跟进记录' }
+      ]},
+      { t: '线索', items: [
+        { k: 'clue', n: '线索池' }, { k: 'public', n: '客户公海' }
+      ]}
+    ]},
+    order: { name: '订单管理', groups: [
+      { t: '订单', items: [
+        { k: 'order-list', n: '订单列表' }, { k: 'refund', n: '退货退款' }, { k: 'ship', n: '发货管理' }
+      ]},
+      { t: '财务', items: [
+        { k: 'reconcile', n: '对账结算' }, { k: 'invoice', n: '发票管理' }
+      ]}
+    ]},
+    goods: { name: '商品管理', groups: [
+      { t: '商品', items: [
+        { k: 'goods-list', n: '商品列表' }, { k: 'category', n: '分类管理' }, { k: 'stock', n: '库存管理' }
+      ]},
+      { t: '价格', items: [ { k: 'price', n: '价格策略' } ]}
+    ]},
+    data: { name: '数据分析', groups: [
+      { t: '报表', items: [
+        { k: 'board', n: '经营看板' }, { k: 'sales-report', n: '销售报表' }, { k: 'customer-report', n: '客户分析' }
+      ]}
+    ]},
+    system: { name: '系统管理', groups: [
+      { t: '权限', items: [
+        { k: 'user', n: '用户管理' }, { k: 'role', n: '角色权限' }, { k: 'menu', n: '菜单管理' }
+      ]},
+      { t: '配置', items: [
+        { k: 'dict', n: '字典配置' }, { k: 'log', n: '操作日志' }
+      ]}
+    ]}
+  };
+
+  // 表格数据（随页面切换）
+  var tableData = {
+    'customer-list': [
+      ['杭州星辰科技', '陈建国', '138****2048', '已成交', '官网', '2024-12-16 10:24'],
+      ['上海远见贸易', '李雪', '139****7781', '跟进中', '展会', '2024-12-16 09:58'],
+      ['深圳云图信息', '王强', '137****3320', '未跟进', '转介绍', '2024-12-15 16:40'],
+      ['北京朗新集团', '赵敏', '136****9012', '跟进中', '广告', '2024-12-15 14:12']
+    ],
+    default: [
+      ['示例记录 A', '张伟', '138****0001', '已完成', '系统', '2024-12-16 10:24'],
+      ['示例记录 B', '李娜', '139****0002', '处理中', '系统', '2024-12-16 09:58'],
+      ['示例记录 C', '王强', '137****0003', '待付款', '系统', '2024-12-15 16:40']
+    ]
+  };
+  var statusTag = { '已成交':'green', '跟进中':'blue', '未跟进':'gray', '已完成':'green', '处理中':'blue', '待付款':'orange' };
+
+  var topnav = document.getElementById('topnav');
+  var side = document.getElementById('side');
+  var sideMods = document.getElementById('sideMods');
+  var sideTitle = document.getElementById('sideTitle');
+  var sideGroups = document.getElementById('sideGroups');
+  var tabsBar = document.getElementById('tabsBar');
+  var rows = document.getElementById('rows');
+  var opened = [];
+  var activeKey = null;
+  var activeModule = null;
+
+  function icon(name) { return '<svg class="icon"><use href="icons.svg#ic-tabler-' + name + '"></use></svg>'; }
+
+  // 渲染顶部模块
+  Object.keys(modules).forEach(function (key) {
+    var b = document.createElement('button');
+    b.textContent = modules[key].name;
+    b.setAttribute('data-mod', key);
+    topnav.appendChild(b);
+    var mb = document.createElement('button');
+    mb.textContent = modules[key].name;
+    mb.setAttribute('data-mod', key);
+    sideMods.appendChild(mb);
+  });
+
+  function renderSide(modKey) {
+    activeModule = modKey;
+    var mod = modules[modKey];
+    sideTitle.textContent = mod.name;
+    sideGroups.innerHTML = '';
+    mod.groups.forEach(function (g) {
+      var box = document.createElement('div'); box.className = 'side-group';
+      var t = document.createElement('div'); t.className = 'side-group-t'; t.textContent = g.t;
+      box.appendChild(t);
+      g.items.forEach(function (it) {
+        var d = document.createElement('div'); d.className = 'side-item'; d.setAttribute('data-key', it.k);
+        d.innerHTML = '<span class="ico">' + icon(it.k.indexOf('list') >= 0 ? 'menu-outline' : 'circle-check-outline') + '</span>' + it.n;
+        box.appendChild(d);
+      });
+      sideGroups.appendChild(box);
+    });
+    Array.prototype.forEach.call(topnav.children, function (b) { b.classList.toggle('on', b.getAttribute('data-mod') === modKey); });
+    Array.prototype.forEach.call(sideMods.children, function (b) { b.classList.toggle('on', b.getAttribute('data-mod') === modKey); });
+  }
+
+  function renderTabs() {
+    tabsBar.innerHTML = '';
+    opened.forEach(function (t) {
+      var b = document.createElement('div'); b.className = 'tab' + (t.k === activeKey ? ' on' : '');
+      b.setAttribute('data-key', t.k);
+      b.innerHTML = '<span>' + t.n + '</span><button class="close" data-close="' + t.k + '" aria-label="关闭">×</button>';
+      tabsBar.appendChild(b);
+    });
+  }
+
+  function findItem(key) {
+    var found = null;
+    Object.keys(modules).forEach(function (m) {
+      modules[m].groups.forEach(function (g) {
+        g.items.forEach(function (it) { if (it.k === key) found = { name: it.n, mod: m }; });
+      });
+    });
+    return found;
+  }
+
+  function renderRows(key) {
+    var data = tableData[key] || tableData.default;
+    rows.innerHTML = '';
+    data.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><input class="chk" type="checkbox" aria-label="选择"></td>' +
+        '<td><div class="cell-main">' + r[0] + '</div></td>' +
+        '<td>' + r[1] + '</td><td>' + r[2] + '</td>' +
+        '<td><span class="tag ' + (statusTag[r[3]] || 'gray') + '">' + r[3] + '</span></td>' +
+        '<td>' + r[4] + '</td><td>' + r[5] + '</td>' +
+        '<td><span class="op">编辑</span><span class="op">删除</span><span class="op more">更多</span></td>';
+      rows.appendChild(tr);
+    });
+    document.getElementById('countText').textContent = '共 ' + data.length + ' 条';
+  }
+
+  function openPage(key) {
+    var item = findItem(key);
+    if (!item) return;
+    activeKey = key;
+    if (!opened.some(function (t) { return t.k === key; })) opened.push({ k: key, n: item.name });
+    if (activeModule !== item.mod) renderSide(item.mod);
+    Array.prototype.forEach.call(sideGroups.querySelectorAll('.side-item'), function (d) {
+      d.classList.toggle('active', d.getAttribute('data-key') === key);
+    });
+    document.getElementById('crumbLeaf').textContent = item.name;
+    document.getElementById('pageTitle').textContent = item.name;
+    document.getElementById('pageDesc').textContent = '管理' + item.name + '相关数据，支持查询、批量操作与导出。';
+    renderTabs();
+    renderRows(key);
+  }
+
+  // 顶部模块点击 → 打开该模块第一个页面
+  function onModClick(e) {
+    var b = e.target.closest('button[data-mod]');
+    if (!b) return;
+    var mod = b.getAttribute('data-mod');
+    var first = modules[mod].groups[0].items[0].k;
+    openPage(first);
+  }
+  topnav.addEventListener('click', onModClick);
+  sideMods.addEventListener('click', function (e) {
+    onModClick(e);
+    side.classList.remove('open');
+  });
+  document.getElementById('menuToggle').addEventListener('click', function () { side.classList.toggle('open'); });
+
+  // 左侧子菜单点击
+  sideGroups.addEventListener('click', function (e) {
+    var d = e.target.closest('.side-item');
+    if (d) { openPage(d.getAttribute('data-key')); side.classList.remove('open'); }
+  });
+
+  // 标签页切换 / 关闭
+  tabsBar.addEventListener('click', function (e) {
+    var close = e.target.closest('[data-close]');
+    if (close) {
+      var k = close.getAttribute('data-close');
+      opened = opened.filter(function (t) { return t.k !== k; });
+      if (activeKey === k) {
+        activeKey = opened.length ? opened[opened.length - 1].k : null;
+        if (activeKey) openPage(activeKey); else { renderTabs(); rows.innerHTML = '<tr class="empty-row"><td colspan="8">请从左侧菜单选择页面</td></tr>'; }
+      } else renderTabs();
+      return;
+    }
+    var tab = e.target.closest('.tab');
+    if (tab) openPage(tab.getAttribute('data-key'));
+  });
+
+  // 查询：按客户名称过滤表格
+  document.getElementById('btnSearch').addEventListener('click', function () {
+    var kw = document.getElementById('fName').value.trim();
+    var data = tableData[activeKey] || tableData.default;
+    var filtered = kw ? data.filter(function (r) { return r[0].indexOf(kw) >= 0; }) : data;
+    rows.innerHTML = '';
+    filtered.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td><input class="chk" type="checkbox" aria-label="选择"></td>' +
+        '<td><div class="cell-main">' + r[0] + '</div></td><td>' + r[1] + '</td><td>' + r[2] + '</td>' +
+        '<td><span class="tag ' + (statusTag[r[3]] || 'gray') + '">' + r[3] + '</span></td>' +
+        '<td>' + r[4] + '</td><td>' + r[5] + '</td>' +
+        '<td><span class="op">编辑</span><span class="op">删除</span></td>';
+      rows.appendChild(tr);
+    });
+    document.getElementById('countText').textContent = '共 ' + filtered.length + ' 条';
+  });
+  document.getElementById('btnReset').addEventListener('click', function () {
+    document.getElementById('fName').value = '';
+    renderRows(activeKey);
+  });
+  document.getElementById('chkAll').addEventListener('change', function (e) {
+    Array.prototype.forEach.call(rows.querySelectorAll('.chk'), function (c) { c.checked = e.target.checked; });
+  });
+
+  // 初始：客户列表
+  openPage('customer-list');
+</script>
+</body>
+</html>

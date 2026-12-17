@@ -1,0 +1,23 @@
+{
+  "screens": {
+    "workbench.html": {
+      "original": {
+        "kind": "web",
+        "size": "1440x900"
+      }
+    },
+    "portal.html": {
+      "original": {
+        "kind": "web",
+        "size": "1440x900"
+      }
+    },
+    "console.html": {
+      "original": {
+        "kind": "web",
+        "size": "1440x900"
+      }
+    }
+  },
+  "format": "dsh-design-studio/page-settings@1"
+}

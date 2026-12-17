@@ -4,6 +4,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/pms',
     name: 'PmsCenter',
+    redirect: '/pms/pm/project/list',
     meta: {
       title: '项目管理',
       icon: 'lucide:kanban-square',

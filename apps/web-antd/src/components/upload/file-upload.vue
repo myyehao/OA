@@ -366,14 +366,14 @@ function getValue() {
 .upload-drag-area {
   padding: 20px;
   text-align: center;
-  background-color: #fafafa;
-  border: 2px dashed #d9d9d9;
-  border-radius: 8px;
+  background-color: hsl(var(--muted));
+  border: 2px dashed hsl(var(--border));
+  border-radius: var(--radius);
   transition: border-color 0.3s;
 }
 
 .upload-drag-area:hover {
-  border-color: #1890ff;
+  border-color: hsl(var(--primary));
 }
 
 .ant-upload-drag-icon {

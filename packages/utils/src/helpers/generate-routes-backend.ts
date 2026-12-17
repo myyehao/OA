@@ -41,7 +41,11 @@ async function generateRoutesByBackend(
       normalizePageMap[normalizeViewPath(key)] = value;
     }
 
-    let routes = convertRoutes(menuRoutes, layoutMap, normalizePageMap);
+    // 过滤掉后端存在但前端无对应页面源码的菜单（如未启用的 CMS/EAM/AI2 等模块），
+    // 避免产生大量 "route component is invalid" 噪音与不可达路由。布局节点和非组件节点保留。
+    const routableMenus = filterRoutableMenus(menuRoutes, layoutMap, normalizePageMap);
+
+    let routes = convertRoutes(routableMenus, layoutMap, normalizePageMap);
 
     if (forbiddenComponent) {
       routes = mapTree(routes, (route) => {
@@ -58,6 +62,37 @@ async function generateRoutesByBackend(
     console.error(error);
     throw error;
   }
+}
+
+function filterRoutableMenus(
+  routes: RouteRecordStringComponent[],
+  layoutMap: ComponentRecordType,
+  pageMap: ComponentRecordType,
+): RouteRecordStringComponent[] {
+  const result: RouteRecordStringComponent[] = [];
+  for (const node of routes) {
+    const { component, children } = node;
+    const filteredChildren = children?.length
+      ? filterRoutableMenus(children as RouteRecordStringComponent[], layoutMap, pageMap)
+      : children;
+    // 目录（无 component）或布局/页面组件存在的节点才保留
+    const pageKey = component
+      ? (() => {
+          const p = normalizeViewPath(component);
+          return p.endsWith('.vue') ? p : `${p}.vue`;
+        })()
+      : '';
+    const hasPage = !component || !!layoutMap[component] || !!pageMap[pageKey];
+    // 目录节点即使自己无页面，只要还有可路由的子节点就保留
+    if (hasPage || (filteredChildren && filteredChildren.length)) {
+      const clone = { ...node } as RouteRecordStringComponent & { children?: unknown };
+      if (children?.length) {
+        clone.children = filteredChildren;
+      }
+      result.push(clone);
+    }
+  }
+  return result;
 }
 
 function convertRoutes(

@@ -17,7 +17,7 @@ export namespace SystemPermissionApi {
   export interface AssignRoleDataScopeReqVO {
     roleId: number;
     dataScope: number;
-    dataScopeDeptIds: number[];
+    dataScopeDeptIds?: number[];
   }
 }
 
