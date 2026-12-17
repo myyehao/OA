@@ -18,6 +18,10 @@ export namespace OaOfficialDocSendApi {
     sendDeptId?: number; // 发文部门编号
     mainDeptIds?: number[]; // 主送部门编号列表
     copyDeptIds?: number[]; // 抄送部门编号列表
+    readDeptIds?: number[]; // 阅办部门编号列表
+    mainDeptNames?: string[]; // 主送部门名称列表
+    copyDeptNames?: string[]; // 抄送部门名称列表
+    readDeptNames?: string[]; // 阅办部门名称列表
     content?: string; // 公文正文
     fileUrls?: string[]; // 附件地址列表
     formalFileUrl?: string; // 正式公文地址
@@ -31,6 +35,13 @@ export namespace OaOfficialDocSendApi {
     copyDeptNames?: string[]; // 抄送部门
     status?: number; // 审批状态
     processInstanceId?: string; // 流程实例编号
+    sealApplyId?: number; // 关联用印申请编号
+    issueStatus?: number; // 印发状态（0未印发 1已印发）
+    issueUserId?: number; // 印发人编号
+    issueRealTime?: string; // 实际印发时间
+    archiveStatus?: number; // 归档状态（0未归档 1已归档）
+    archiveTime?: string; // 归档时间
+    archiveUserId?: number; // 归档人编号
     creator?: string; // 创建人编号
     createTime?: string; // 创建时间
   }

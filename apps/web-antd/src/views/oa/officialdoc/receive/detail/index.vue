@@ -2,25 +2,33 @@
 import type { OaOfficialDocReceiveApi } from '#/api/oa/officialdoc/receive';
 
 import { ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
 import { parseId } from '@vben/utils';
 
-import { Button, Spin } from 'ant-design-vue';
+import { Button, Card, message, Spin } from 'ant-design-vue';
 
+import {
+  archiveOfficialDocReceive,
+  readOfficialDocReceive,
+} from '#/api/oa/officialdoc/action';
 import { getOfficialDocReceive } from '#/api/oa/officialdoc/receive';
 import { useDescription } from '#/components/description';
 import { FilePreview } from '#/components/file-preview';
 import { FileUpload } from '#/components/upload';
 
+import ArchiveModalComponent from '../../components/archive-modal.vue';
 import SendDetailContent from '../../send/detail/index.vue';
+import InstructionModalComponent from '../../components/instruction-modal.vue';
+import ProcessTimeline from '../../components/process-timeline.vue';
 import { useDetailSchema } from '../data';
 
 defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' });
 
 const props = defineProps<{ id?: number | string }>();
 const route = useRoute();
+const router = useRouter();
 const loading = ref(false); // 详情加载状态
 const detail = ref<OaOfficialDocReceiveApi.OfficialDocReceive>({}); // 公文详情
 
@@ -31,10 +39,46 @@ const [Descriptions] = useDescription({
 });
 
 const [SendDetailModal, sendDetailModalApi] = useVbenModal();
+const [InstructionModal, instructionModalApi] = useVbenModal({
+  connectedComponent: InstructionModalComponent,
+  destroyOnClose: true,
+});
+const [ArchiveModal, archiveModalApi] = useVbenModal({
+  connectedComponent: ArchiveModalComponent,
+  destroyOnClose: true,
+});
 
 /** 查看关联发文 */
 function openSendDetail() {
   sendDetailModalApi.open();
+}
+
+/** 领导批阅 */
+function handleInstruction() {
+  instructionModalApi.setData({ receiveId: detail.value.id }).open();
+}
+
+/** 阅办签收 */
+async function handleRead() {
+  await readOfficialDocReceive(detail.value.id!);
+  message.success('阅办签收成功');
+  await getInfo();
+}
+
+/** 归档收文 */
+function handleArchive() {
+  archiveModalApi.setData({ id: detail.value.id, businessType: 2 }).open();
+}
+
+/** 跳转流程详情页查看完整审批记录 */
+function handleProcessDetail() {
+  if (!detail.value.processInstanceId) {
+    return;
+  }
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: detail.value.processInstanceId },
+  });
 }
 
 /** 查询详情 */
@@ -63,6 +107,36 @@ watch(
 
 <template>
   <Spin :spinning="loading">
+    <div class="mb-[16px] flex items-center gap-2">
+      <Button
+        v-if="detail.processInstanceId"
+        @click="handleProcessDetail"
+      >
+        审批进度
+      </Button>
+      <Button
+        v-if="detail.id"
+        v-access:code="['oa:officialdoc-instruction:create']"
+        type="primary"
+        @click="handleInstruction"
+      >
+        领导批阅
+      </Button>
+      <Button
+        v-if="detail.receiveType === 2 && detail.readStatus !== 1"
+        v-access:code="['oa:officialdoc-receive:read']"
+        @click="handleRead"
+      >
+        阅办签收
+      </Button>
+      <Button
+        v-if="detail.handleStatus === 3 && detail.archiveStatus !== 1"
+        v-access:code="['oa:officialdoc-receive:archive']"
+        @click="handleArchive"
+      >
+        归档
+      </Button>
+    </div>
     <Descriptions :data="detail">
       <template #fileUrls="{ data }">
         <FileUpload
@@ -94,6 +168,29 @@ watch(
       downloadable
     />
 
+    <!-- 审批进度 -->
+    <Card
+      v-if="detail.processInstanceId"
+      class="mt-[16px]"
+      title="审批进度"
+    >
+      <ProcessTimeline
+        :process-instance-id="detail.processInstanceId"
+        embedded
+      />
+    </Card>
+
+    <!-- 领导批示留痕 -->
+    <Card
+      v-if="detail.instruction"
+      class="mt-[16px]"
+      title="领导批示"
+    >
+      <div class="whitespace-pre-wrap text-sm">
+        {{ detail.instruction }}
+      </div>
+    </Card>
+
     <!-- 关联发文详情弹窗 -->
     <SendDetailModal
       title="公文发文详情"
@@ -107,5 +204,10 @@ watch(
         :key="detail.sendId"
       />
     </SendDetailModal>
+
+    <!-- 领导批阅弹窗 -->
+    <InstructionModal @success="getInfo" />
+    <!-- 归档弹窗 -->
+    <ArchiveModal @success="getInfo" />
   </Spin>
 </template>

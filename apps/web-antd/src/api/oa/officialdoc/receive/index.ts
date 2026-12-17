@@ -32,6 +32,15 @@ export namespace OaOfficialDocReceiveApi {
     status?: number; // 审批状态
     handleStatus?: number; // 办理状态
     processInstanceId?: string; // 流程实例编号
+    readStatus?: number; // 阅办签收状态（0未签收 1已签收）
+    readUserId?: number; // 阅办签收人编号
+    readTime?: string; // 阅办签收时间
+    archiveStatus?: number; // 归档状态（0未归档 1已归档）
+    archiveTime?: string; // 归档时间
+    archiveUserId?: number; // 归档人编号
+    superviseStatus?: number; // 督办状态（0正常 1已催办 2已超期）
+    superviseCount?: number; // 催办次数
+    lastSuperviseTime?: string; // 最近催办时间
     creator?: string; // 创建人编号
     createTime?: string; // 创建时间
   }

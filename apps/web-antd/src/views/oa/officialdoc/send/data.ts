@@ -162,6 +162,15 @@ export function useFormSchema(options: {
       componentProps: useDeptTreeSelectProps(true),
     },
     {
+      fieldName: 'readDeptIds',
+      label: '阅办部门',
+      component: 'ApiTreeSelect',
+      componentProps: {
+        ...useDeptTreeSelectProps(true),
+        placeholder: '请选择阅办部门（仅阅知，无需办理）',
+      },
+    },
+    {
       fieldName: 'signerName',
       label: '签发人',
       component: 'Input',
@@ -389,6 +398,12 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'copyDeptNames',
       label: '抄送部门',
       render: (value) => value?.join('、'),
+    },
+    {
+      field: 'readDeptNames',
+      label: '阅办部门',
+      render: (value) => value?.join('、'),
+      show: (data) => (data?.readDeptNames?.length ?? 0) > 0,
     },
     {
       field: 'status',

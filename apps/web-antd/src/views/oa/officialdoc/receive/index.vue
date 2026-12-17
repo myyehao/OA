@@ -11,6 +11,7 @@ import { useUserStore } from '@vben/stores';
 import { message, Tag } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { readOfficialDocReceive } from '#/api/oa/officialdoc/action';
 import {
   cancelOfficialDocReceive,
   claimOfficialDocReceive,
@@ -107,6 +108,13 @@ async function handleClaim(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
   handleRefresh();
 }
 
+/** 阅办签收：仅阅知，不进入办理流程 */
+async function handleRead(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+  await readOfficialDocReceive(row.id!);
+  message.success('阅办签收成功');
+  handleRefresh();
+}
+
 /** 查看审批进度 */
 function handleProcessDetail(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
   router.push({
@@ -159,6 +167,11 @@ function isClaimedRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
     !!row.creator &&
     row.handleStatus !== OaOfficialDocHandleStatus.WAIT_CLAIM
   );
+}
+
+/** 是否为待阅办签收的阅办件 */
+function isReadableRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+  return row.receiveType === 2 && row.readStatus !== 1;
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -257,6 +270,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               disabled: true,
               ifShow: isClaimedRow(row),
+            },
+            {
+              label: '阅办签收',
+              type: 'link',
+              icon: ACTION_ICON.BOOK,
+              auth: ['oa:officialdoc-receive:read'],
+              ifShow: isReadableRow(row),
+              onClick: handleRead.bind(null, row),
             },
             {
               label: '提交',

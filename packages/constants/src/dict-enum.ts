@@ -411,6 +411,8 @@ const OA_DICT = {
   OA_FILE_PERMISSION_LEVEL: 'oa_file_permission_level', // OA 云盘权限等级
   OA_FILE_SUBJECT_TYPE: 'oa_file_subject_type', // OA 云盘共享主体类型
   OA_LEAVE_TYPE: 'oa_leave_type', // OA 请假类型
+  OA_MAJOR_DECISION_CATEGORY: 'oa_major_decision_category', // 重大决策-决策类别
+  OA_MAJOR_DECISION_STATUS: 'oa_major_decision_status', // 重大决策-决策状态
   OA_MEETING_ROOM_BOOKING_SCOPE: 'oa_meeting_room_booking_scope', // OA 会议室预定范围
   OA_MEETING_ROOM_EQUIPMENT: 'oa_meeting_room_equipment', // OA 会议室设备
   OA_MEETING_ROOM_REMINDER_TYPE: 'oa_meeting_room_reminder_type', // OA 会议室提醒方式
@@ -419,12 +421,22 @@ const OA_DICT = {
   OA_MEETING_ROOM_USE_STATUS: 'oa_meeting_room_use_status', // OA 会议室使用状态
   OA_NOTE_TYPE: 'oa_note_type', // OA 笔记类型
   OA_OFFICIAL_DOC_HANDLE_STATUS: 'oa_official_doc_handle_status', // OA 公文收文办理状态
+  OA_OFFICIAL_DOC_ARCHIVE_STATUS: 'oa_official_doc_archive_status', // OA 公文归档状态
+  OA_OFFICIAL_DOC_ISSUE_STATUS: 'oa_official_doc_issue_status', // OA 公文印发状态
+  OA_OFFICIAL_DOC_INSTRUCTION_WAY: 'oa_official_doc_instruction_way', // OA 公文批示方式
   OA_OFFICIAL_DOC_PUBLIC_CATEGORY: 'oa_official_doc_public_category', // OA 公文公开类别
   OA_OFFICIAL_DOC_RECEIVE_TYPE: 'oa_official_doc_receive_type', // OA 公文收文类型
   OA_OFFICIAL_DOC_SECRET_LEVEL: 'oa_official_doc_secret_level', // OA 公文密级
   OA_OFFICIAL_DOC_SEPARATOR_TYPE: 'oa_official_doc_separator_type', // OA 公文模板分隔线
+  OA_OFFICIAL_DOC_SUPERVISE_STATUS: 'oa_official_doc_supervise_status', // OA 公文督办状态
   OA_OFFICIAL_DOC_URGENCY_LEVEL: 'oa_official_doc_urgency_level', // OA 公文紧急程度
   OA_OVERTIME_TYPE: 'oa_overtime_type', // OA 加班类型
+  OA_PARTY_ACTIVITY_STATUS: 'oa_party_activity_status', // 党建-组织生活状态
+  OA_PARTY_ACTIVITY_TYPE: 'oa_party_activity_type', // 党建-组织生活类型
+  OA_PARTY_DUES_STATUS: 'oa_party_dues_status', // 党建-党费缴纳状态
+  OA_PARTY_GENDER: 'oa_party_gender', // 党建-党员性别
+  OA_PARTY_MEMBER_STATUS: 'oa_party_member_status', // 党建-党员状态
+  OA_PARTY_ORG_TYPE: 'oa_party_org_type', // 党建-党组织类型
   OA_PAY_STATUS: 'oa_pay_status', // OA 支付状态
   OA_PLAN_STATUS: 'oa_plan_status', // OA 计划状态
   OA_PLAN_TYPE: 'oa_plan_type', // OA 计划类型
