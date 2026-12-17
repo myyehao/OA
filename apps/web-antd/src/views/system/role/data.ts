@@ -107,6 +107,7 @@ export function useAssignDataPermissionFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: getDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE, 'number'),
       },
+      rules: 'required',
     },
     {
       fieldName: 'dataScopeDeptIds',

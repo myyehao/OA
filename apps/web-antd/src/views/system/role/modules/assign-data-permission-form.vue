@@ -8,7 +8,7 @@ import { Tree, useVbenModal } from '@vben/common-ui';
 import { SystemDataScopeEnum } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
-import { Checkbox, message, Spin } from 'ant-design-vue';
+import { Alert, Button, Checkbox, message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { getDeptList } from '#/api/system/dept';
@@ -22,7 +22,6 @@ const emit = defineEmits(['success']);
 
 const deptTree = ref<SystemDeptApi.Dept[]>([]); // 部门树
 const deptLoading = ref(false); // 加载部门列表
-const isAllSelected = ref(false); // 全选状态
 const isExpanded = ref(false); // 展开状态
 const isCheckStrictly = ref(true); // 父子联动状态
 const deptTreeRef = ref<InstanceType<typeof Tree>>(); // 部门树引用
@@ -74,6 +73,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
+      isExpanded.value = false;
+      isCheckStrictly.value = true;
       // 加载部门列表
       await loadDeptTree();
       // 设置表单值，一定要在加载树之后
@@ -95,17 +96,6 @@ async function loadDeptTree() {
     deptTree.value = handleTree(data) as SystemDeptApi.Dept[];
   } finally {
     deptLoading.value = false;
-  }
-}
-
-/** 全选/全不选 */
-function handleSelectAll() {
-  isAllSelected.value = !isAllSelected.value;
-  if (isAllSelected.value) {
-    const allIds = getAllNodeIds(deptTree.value);
-    formApi.setFieldValue('dataScopeDeptIds', allIds);
-  } else {
-    formApi.setFieldValue('dataScopeDeptIds', []);
   }
 }
 
@@ -138,9 +128,41 @@ function getAllNodeIds(nodes: any[], ids: number[] = []): number[] {
 
 <template>
   <Modal title="数据权限" class="w-2/5">
+    <Alert
+      class="mx-4 mb-4"
+      type="info"
+      show-icon
+      message="数据范围按用户的有效角色合并"
+      description="选择全部数据前，请确认该角色的授权对象。自定义部门范围还会包含用户本人所在部门；部门树不等同于独立法人或租户边界。"
+    />
     <Form class="mx-4">
       <template #dataScopeDeptIds="slotProps">
         <Spin :spinning="deptLoading" wrapper-class-name="w-full">
+          <div class="mb-2 flex flex-wrap items-center gap-2">
+            <Button
+              size="small"
+              @click="
+                formApi.setFieldValue(
+                  'dataScopeDeptIds',
+                  getAllNodeIds(deptTree),
+                )
+              "
+            >
+              选择全部部门
+            </Button>
+            <Button
+              size="small"
+              @click="formApi.setFieldValue('dataScopeDeptIds', [])"
+            >
+              清空选择
+            </Button>
+            <Checkbox :checked="isExpanded" @change="handleExpandAll">
+              全部展开
+            </Checkbox>
+            <Checkbox :checked="isCheckStrictly" @change="handleCheckStrictly">
+              父子联动
+            </Checkbox>
+          </div>
           <Tree
             :tree-data="deptTree"
             multiple
@@ -154,18 +176,5 @@ function getAllNodeIds(nodes: any[], ids: number[] = []): number[] {
         </Spin>
       </template>
     </Form>
-    <template #prepend-footer>
-      <div class="flex flex-auto items-center">
-        <Checkbox :checked="isAllSelected" @change="handleSelectAll">
-          全选
-        </Checkbox>
-        <Checkbox :checked="isExpanded" @change="handleExpandAll">
-          全部展开
-        </Checkbox>
-        <Checkbox :checked="isCheckStrictly" @change="handleCheckStrictly">
-          父子联动
-        </Checkbox>
-      </div>
-    </template>
   </Modal>
 </template>

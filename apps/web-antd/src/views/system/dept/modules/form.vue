@@ -3,7 +3,7 @@ import type { SystemDeptApi } from '#/api/system/dept';
 
 import { computed, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { confirm, useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
@@ -40,9 +40,13 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as SystemDeptApi.Dept;
+    if (formData.value?.id && data.parentId !== formData.value.parentId) {
+      await confirm(
+        `调整“${formData.value.name}”的上级部门可能改变该部门及下级组织的数据权限范围。请确认新的组织层级和相关角色授权后继续。`,
+      );
+    }
+    modalApi.lock();
     try {
       await (formData.value?.id ? updateDept(data) : createDept(data));
       // 关闭并提示

@@ -118,7 +118,7 @@ const fullLogoStyle = computed(() => ({
       :class="[
         $attrs.class,
         shouldShowText
-          ? 'gap-2 px-3 justify-start'
+          ? 'gap-2 px-2 justify-start'
           : 'w-full p-0 justify-center',
       ]"
       :href="href"
@@ -142,7 +142,7 @@ const fullLogoStyle = computed(() => ({
       />
       <template v-if="shouldShowText">
         <slot name="text">
-          <span class="text-foreground truncate font-semibold text-nowrap">
+          <span class="text-foreground truncate font-semibold text-[16px] leading-none" :title="text">
             {{ text }}
           </span>
         </slot>

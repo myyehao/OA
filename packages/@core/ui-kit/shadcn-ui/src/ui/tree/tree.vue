@@ -79,6 +79,58 @@ function getItemByValue(value: number | string) {
   return valueMap.value.get(value);
 }
 
+/** Reka UI 每个节点都会回调 get-key/get-children，直接属性访问替代通用 get() 以降低大树的开销 */
+const keyField = computed(() => props.valueField);
+const childField = computed(() => props.childrenField);
+function getNodeKey(item: Recordable<any>): number | string {
+  return item?.[keyField.value] as number | string;
+}
+function getNodeChildren(item: Recordable<any>): Recordable<any>[] {
+  return item?.[childField.value] as Recordable<any>[];
+}
+
+/** 大树虚拟滚动：仅渲染可视区域的节点，避免一次挂载数千个 TreeItem */
+const VIRTUAL_THRESHOLD = 300;
+const VIRTUAL_ROW_HEIGHT = 30;
+const VIRTUAL_VIEWPORT_HEIGHT = 384;
+const virtualScrollTop = ref(0);
+
+function isVirtual(flattenItems: unknown[]): boolean {
+  return flattenItems.length > VIRTUAL_THRESHOLD;
+}
+
+function virtualRange(items: unknown[]) {
+  const start = Math.max(
+    0,
+    Math.floor(virtualScrollTop.value / VIRTUAL_ROW_HEIGHT) - 6,
+  );
+  const size = Math.ceil(VIRTUAL_VIEWPORT_HEIGHT / VIRTUAL_ROW_HEIGHT) + 12;
+  return { start, size };
+}
+
+function visibleItems<T>(items: T[]): T[] {
+  if (!isVirtual(items)) {
+    return items;
+  }
+  const { start, size } = virtualRange(items);
+  return items.slice(start, start + size);
+}
+
+function topSpacer(items: unknown[]): string {
+  if (!isVirtual(items)) {
+    return '0px';
+  }
+  return `${virtualRange(items).start * VIRTUAL_ROW_HEIGHT}px`;
+}
+
+function bottomSpacer(items: unknown[]): string {
+  if (!isVirtual(items)) {
+    return '0px';
+  }
+  const { start, size } = virtualRange(items);
+  return `${Math.max(0, items.length - start - size) * VIRTUAL_ROW_HEIGHT}px`;
+}
+
 function updateTreeValue() {
   const val = modelValue.value;
   if (val === undefined) {
@@ -140,33 +192,24 @@ if (
   expanded.value = props.defaultExpandedKeys ?? [];
 }
 
-// 仅监听 treeData 及相关字段变更，重建 flattenData
-let lastTreeData: any = JSON.stringify(props.treeData);
+// 监听 treeData 及其字段的“引用/值”变更来重建 flattenData。
+// 注意：不能用 { deep: true } + JSON.stringify —— 菜单权限树有 3500+ 节点，
+// 勾选时 menuIds（modelValue）变化会触发对 treeData 的深度遍历与 JSON 序列化，
+// 每次点击都要重算整棵树，造成数秒卡顿。这里只关心树数据本身的替换。
 watch(
-  () => ({
-    treeData: props.treeData,
-    childrenField: props.childrenField,
-    valueField: props.valueField,
-  }),
+  () => [props.treeData, props.childrenField, props.valueField] as const,
   () => {
     flattenData.value = flatten(props.treeData, props.childrenField);
     if (flattenData.value.length > 0) {
       updateTreeValue();
     }
-
-    // 仅在 treeData 内容实质变化时才重新展开（避免过度展开）
-    const currentTreeData = JSON.stringify(props.treeData);
-    if (lastTreeData !== currentTreeData) {
-      lastTreeData = currentTreeData;
-      if (
-        props.defaultExpandedLevel !== undefined &&
-        props.defaultExpandedLevel > 0
-      ) {
-        expandToLevel(props.defaultExpandedLevel);
-      }
+    if (
+      props.defaultExpandedLevel !== undefined &&
+      props.defaultExpandedLevel > 0
+    ) {
+      expandToLevel(props.defaultExpandedLevel);
     }
   },
-  { deep: true },
 );
 
 // 仅监听 modelValue 变更，同步 treeValue（不重建 flattenData，避免响应式回环）
@@ -472,8 +515,8 @@ defineExpose({
 </script>
 <template>
   <TreeRoot
-    :get-key="(item: any) => get(item, valueField)"
-    :get-children="(item: any) => get(item, childrenField)"
+    :get-key="(item: any) => getNodeKey(item)"
+    :get-children="(item: any) => getNodeChildren(item)"
     :items="treeData"
     :model-value="treeValue"
     v-model:expanded="expanded as string[]"
@@ -527,9 +570,16 @@ defineExpose({
         </div>
       </div>
     </div>
-    <TransitionGroup :name="transition ? 'fade' : ''">
+    <div
+      class="tree-virtual-viewport"
+      :class="isVirtual(flattenItems) ? 'overflow-y-auto' : ''"
+      :style="isVirtual(flattenItems) ? { maxHeight: `${VIRTUAL_VIEWPORT_HEIGHT}px` } : {}"
+      @scroll="virtualScrollTop = ($event.target as HTMLElement).scrollTop"
+    >
+      <div :style="{ height: topSpacer(flattenItems) }"></div>
+      <TransitionGroup :name="transition && !isVirtual(flattenItems) ? 'fade' : ''">
       <TreeItem
-        v-for="item in flattenItems"
+        v-for="item in visibleItems(flattenItems)"
         v-slot="{
           isExpanded,
           isSelected,
@@ -643,7 +693,9 @@ defineExpose({
           <div class="h-4 w-4 shrink-0"></div>
         </div>
       </TreeItem>
-    </TransitionGroup>
+      </TransitionGroup>
+      <div :style="{ height: bottomSpacer(flattenItems) }"></div>
+    </div>
     <div
       :class="
         cn('my-0.5 flex w-full items-center p-1', bordered ? 'border-t' : '')

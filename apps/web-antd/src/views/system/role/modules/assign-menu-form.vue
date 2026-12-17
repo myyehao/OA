@@ -14,7 +14,7 @@ import {
   handleTree,
 } from '@vben/utils';
 
-import { Checkbox, message, Spin } from 'ant-design-vue';
+import { Button, Checkbox, message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { getSimpleMenusList } from '#/api/system/menu';
@@ -27,7 +27,6 @@ const emit = defineEmits(['success']);
 
 const menuTree = ref<SystemMenuApi.Menu[]>([]); // 菜单树
 const menuLoading = ref(false); // 加载菜单列表
-const isAllSelected = ref(false); // 全选状态
 const isExpanded = ref(false); // 展开状态
 const menuTreeRef = ref<InstanceType<typeof Tree>>(); // 菜单树引用
 
@@ -111,17 +110,6 @@ async function loadMenuTree() {
   }
 }
 
-/** 全选/全不选 */
-function handleSelectAll() {
-  isAllSelected.value = !isAllSelected.value;
-  if (isAllSelected.value) {
-    const allIds = getAllNodeIds(menuTree.value);
-    formApi.setFieldValue('menuIds', allIds);
-  } else {
-    formApi.setFieldValue('menuIds', []);
-  }
-}
-
 /** 展开/折叠所有节点 */
 function handleExpandAll() {
   isExpanded.value = !isExpanded.value;
@@ -175,10 +163,16 @@ function getNodeClass(node: Recordable<any>) {
       </template>
     </Form>
     <template #prepend-footer>
-      <div class="flex flex-auto items-center">
-        <Checkbox :checked="isAllSelected" @change="handleSelectAll">
-          全选
-        </Checkbox>
+      <div class="flex flex-auto items-center gap-2">
+        <Button
+          size="small"
+          @click="formApi.setFieldValue('menuIds', getAllNodeIds(menuTree))"
+        >
+          选择全部菜单
+        </Button>
+        <Button size="small" @click="formApi.setFieldValue('menuIds', [])">
+          清空选择
+        </Button>
         <Checkbox :checked="isExpanded" @change="handleExpandAll">
           全部展开
         </Checkbox>
