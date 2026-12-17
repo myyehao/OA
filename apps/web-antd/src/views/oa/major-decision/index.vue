@@ -1,48 +1,127 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MajorApi } from '#/api/oa/party';
-import { onMounted } from 'vue';
+
 import { Page, useVbenModal } from '@vben/common-ui';
+
 import { message } from 'ant-design-vue';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getMajorDecisionPage, createMajorDecision, updateMajorDecision, deleteMajorDecision } from '#/api/oa/party';
+
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deleteMajorDecision, getMajorDecisionPage } from '#/api/oa/party';
+import { $t } from '#/locales';
+
+import { useGridColumns, useGridFormSchema } from './data';
 import Form from './form.vue';
+
 defineOptions({ name: 'OaMajorDecision' });
-const [FormModal, formModalApi] = useVbenModal({ connectedComponent: Form, destroyOnClose: true });
-function handleCreate(){ formModalApi.setData(null).open(); }
-function handleEdit(row: MajorApi.MajorDecision){ formModalApi.setData(row).open(); }
-async function handleDelete(row: MajorApi.MajorDecision){ const h=message.loading({content:'删除中...',duration:0}); try{ await deleteMajorDecision(row.id!); message.success('删除成功'); gridApi.query(); } finally { h(); } }
+
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+/** 刷新表格 */
+function handleRefresh() {
+  gridApi.query();
+}
+
+/** 创建决策 */
+function handleCreate() {
+  formModalApi.setData(null).open();
+}
+
+/** 编辑决策 */
+function handleEdit(row: MajorApi.MajorDecision) {
+  formModalApi.setData({ id: row.id }).open();
+}
+
+/** 删除决策 */
+async function handleDelete(row: MajorApi.MajorDecision) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.title]),
+    duration: 0,
+  });
+  try {
+    await deleteMajorDecision(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.title]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: { schema: [] },
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
   gridOptions: {
-    columns: [
-      { field: 'title', title: '决策事项', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'category', title: '类别', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'amount', title: '金额(万元)', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'meetingDate', title: '会议日期', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'meetingPlace', title: '会议地点', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'hostUserId', title: '主持人', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'participantCount', title: '参会人数', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'decisionResult', title: '决策结果', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'status', title: '状态', minWidth: 120, showOverflow: 'tooltip' },
-      { title: '操作', width: 150, fixed: 'right', slots: { default: 'action' } },
-    ],
-    height: 'auto', pagerConfig: { enabled: true }, rowConfig: { keyField: 'id', isHover: true },
-    toolbarConfig: { refresh: true, search: false },
-    proxyConfig: { ajax: { query: async ({ page }) => await getMajorDecisionPage({ pageNo: page.currentPage, pageSize: page.pageSize }) } },
+    columns: useGridColumns(),
+    height: 'auto',
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }, formValues) => {
+          return await getMajorDecisionPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          });
+        },
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
+    },
   } as VxeTableGridOptions<MajorApi.MajorDecision>,
 });
-onMounted(() => gridApi.query());
 </script>
+
 <template>
   <Page auto-content-height>
-    <Grid>
-      <template #toolbar-tools><a-button type="primary" @click="handleCreate">新增决策</a-button></template>
-      <template #action="{ row }">
-        <a-button type="link" size="small" @click="handleEdit(row)">编辑</a-button>
-        <a-button type="link" size="small" danger @click="handleDelete(row)">删除</a-button>
+    <FormModal @success="handleRefresh" />
+    <Grid table-title="重大决策列表">
+      <template #toolbar-tools>
+        <TableAction
+          :actions="[
+            {
+              label: $t('ui.actionTitle.create', ['决策事项']),
+              type: 'primary',
+              icon: ACTION_ICON.ADD,
+              auth: ['oa:major:create'],
+              onClick: handleCreate,
+            },
+          ]"
+        />
+      </template>
+      <template #actions="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: $t('common.edit'),
+              type: 'link',
+              icon: ACTION_ICON.EDIT,
+              auth: ['oa:major:update'],
+              onClick: handleEdit.bind(null, row),
+            },
+            {
+              label: $t('common.delete'),
+              type: 'link',
+              danger: true,
+              icon: ACTION_ICON.DELETE,
+              auth: ['oa:major:delete'],
+              popConfirm: {
+                title: $t('ui.actionMessage.deleteConfirm', [row.title]),
+                confirm: handleDelete.bind(null, row),
+              },
+            },
+          ]"
+        />
       </template>
     </Grid>
-    <FormModal @success="gridApi.query()" />
   </Page>
 </template>

@@ -2,71 +2,126 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PartyApi } from '#/api/oa/party';
 
-import { onMounted } from 'vue';
-
 import { Page, useVbenModal } from '@vben/common-ui';
+
 import { message } from 'ant-design-vue';
 
-import { useVbenForm } from '#/adapter/form';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import {
-  getPartyMemberPage, createPartyMember, updatePartyMember, deletePartyMember,
-} from '#/api/oa/party';
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deletePartyMember, getPartyMemberPage } from '#/api/oa/party';
+import { $t } from '#/locales';
+
+import { useGridColumns, useGridFormSchema } from './data';
 import Form from './form.vue';
 
 defineOptions({ name: 'PartyPartyMember' });
 
-const [FormModal, formModalApi] = useVbenModal({ connectedComponent: Form, destroyOnClose: true });
-function handleCreate() { formModalApi.setData(null).open(); }
-function handleEdit(row: PartyApi.PartyMember) { formModalApi.setData(row).open(); }
-async function handleDelete(row: PartyApi.PartyMember) {
-  const hide = message.loading({ content: '删除中...', duration: 0 });
-  try { await deletePartyMember(row.id!); message.success('删除成功'); gridApi.query(); }
-  finally { hide(); }
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+/** 刷新表格 */
+function handleRefresh() {
+  gridApi.query();
 }
+
+/** 创建党员档案 */
+function handleCreate() {
+  formModalApi.setData(null).open();
+}
+
+/** 编辑党员档案 */
+function handleEdit(row: PartyApi.PartyMember) {
+  formModalApi.setData({ id: row.id }).open();
+}
+
+/** 删除党员档案 */
+async function handleDelete(row: PartyApi.PartyMember) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+  });
+  try {
+    await deletePartyMember(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: { schema: [] },
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
   gridOptions: {
-    columns: [
-      { field: 'name', title: '姓名', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'userId', title: '关联用户编号', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'orgId', title: '所属党组织编号', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'gender', title: '性别', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'mobile', title: '手机号', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'partyPosition', title: '党内职务', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'joinDate', title: '入党时间', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'becomeFormalDate', title: '转正时间', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'education', title: '学历', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'status', title: '状态', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'remark', title: '备注', minWidth: 120, showOverflow: 'tooltip' },
-      { title: '操作', width: 150, fixed: 'right', slots: { default: 'action' } },
-    ],
+    columns: useGridColumns(),
     height: 'auto',
-    pagerConfig: { enabled: true },
-    rowConfig: { keyField: 'id', isHover: true },
-    toolbarConfig: { refresh: true, search: false },
+    keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => await getPartyMemberPage({ pageNo: page.currentPage, pageSize: page.pageSize }),
+        query: async ({ page }, formValues) => {
+          return await getPartyMemberPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          });
+        },
       },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
     },
   } as VxeTableGridOptions<PartyApi.PartyMember>,
 });
-
-onMounted(() => gridApi.query());
 </script>
 
 <template>
   <Page auto-content-height>
-    <Grid>
+    <FormModal @success="handleRefresh" />
+    <Grid table-title="党员档案列表">
       <template #toolbar-tools>
-        <a-button type="primary" @click="handleCreate">新增党员档案</a-button>
+        <TableAction
+          :actions="[
+            {
+              label: $t('ui.actionTitle.create', ['党员档案']),
+              type: 'primary',
+              icon: ACTION_ICON.ADD,
+              auth: ['oa:party:partymember:create'],
+              onClick: handleCreate,
+            },
+          ]"
+        />
       </template>
-      <template #action="{ row }">
-        <a-button type="link" size="small" @click="handleEdit(row)">编辑</a-button>
-        <a-button type="link" size="small" danger @click="handleDelete(row)">删除</a-button>
+      <template #actions="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: $t('common.edit'),
+              type: 'link',
+              icon: ACTION_ICON.EDIT,
+              auth: ['oa:party:partymember:update'],
+              onClick: handleEdit.bind(null, row),
+            },
+            {
+              label: $t('common.delete'),
+              type: 'link',
+              danger: true,
+              icon: ACTION_ICON.DELETE,
+              auth: ['oa:party:partymember:delete'],
+              popConfirm: {
+                title: $t('ui.actionMessage.deleteConfirm', [row.name]),
+                confirm: handleDelete.bind(null, row),
+              },
+            },
+          ]"
+        />
       </template>
     </Grid>
-    <FormModal @success="gridApi.query()" />
   </Page>
 </template>

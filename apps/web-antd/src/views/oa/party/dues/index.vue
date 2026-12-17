@@ -2,67 +2,129 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PartyApi } from '#/api/oa/party';
 
-import { onMounted } from 'vue';
-
 import { Page, useVbenModal } from '@vben/common-ui';
+
 import { message } from 'ant-design-vue';
 
-import { useVbenForm } from '#/adapter/form';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import {
-  getPartyDuesPage, createPartyDues, updatePartyDues, deletePartyDues,
-} from '#/api/oa/party';
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deletePartyDues, getPartyDuesPage } from '#/api/oa/party';
+import { $t } from '#/locales';
+
+import { useGridColumns, useGridFormSchema } from './data';
 import Form from './form.vue';
 
 defineOptions({ name: 'PartyPartyDues' });
 
-const [FormModal, formModalApi] = useVbenModal({ connectedComponent: Form, destroyOnClose: true });
-function handleCreate() { formModalApi.setData(null).open(); }
-function handleEdit(row: PartyApi.PartyDues) { formModalApi.setData(row).open(); }
-async function handleDelete(row: PartyApi.PartyDues) {
-  const hide = message.loading({ content: '删除中...', duration: 0 });
-  try { await deletePartyDues(row.id!); message.success('删除成功'); gridApi.query(); }
-  finally { hide(); }
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+/** 刷新表格 */
+function handleRefresh() {
+  gridApi.query();
 }
+
+/** 创建党费缴纳 */
+function handleCreate() {
+  formModalApi.setData(null).open();
+}
+
+/** 编辑党费缴纳 */
+function handleEdit(row: PartyApi.PartyDues) {
+  formModalApi.setData({ id: row.id }).open();
+}
+
+/** 删除党费缴纳 */
+async function handleDelete(row: PartyApi.PartyDues) {
+  const label = `${row.memberName ?? ''} ${row.payMonth ?? ''}`.trim();
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [label]),
+    duration: 0,
+  });
+  try {
+    await deletePartyDues(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [label]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: { schema: [] },
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
   gridOptions: {
-    columns: [
-      { field: 'memberId', title: '党员编号', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'orgId', title: '党组织编号', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'payMonth', title: '缴纳月份', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'amount', title: '金额', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'payDate', title: '缴纳日期', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'status', title: '状态', minWidth: 120, showOverflow: 'tooltip' },
-      { field: 'remark', title: '备注', minWidth: 120, showOverflow: 'tooltip' },
-      { title: '操作', width: 150, fixed: 'right', slots: { default: 'action' } },
-    ],
+    columns: useGridColumns(),
     height: 'auto',
-    pagerConfig: { enabled: true },
-    rowConfig: { keyField: 'id', isHover: true },
-    toolbarConfig: { refresh: true, search: false },
+    keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => await getPartyDuesPage({ pageNo: page.currentPage, pageSize: page.pageSize }),
+        query: async ({ page }, formValues) => {
+          return await getPartyDuesPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          });
+        },
       },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
     },
   } as VxeTableGridOptions<PartyApi.PartyDues>,
 });
-
-onMounted(() => gridApi.query());
 </script>
 
 <template>
   <Page auto-content-height>
-    <Grid>
+    <FormModal @success="handleRefresh" />
+    <Grid table-title="党费缴纳列表">
       <template #toolbar-tools>
-        <a-button type="primary" @click="handleCreate">新增党费缴纳</a-button>
+        <TableAction
+          :actions="[
+            {
+              label: $t('ui.actionTitle.create', ['党费缴纳']),
+              type: 'primary',
+              icon: ACTION_ICON.ADD,
+              auth: ['oa:party:partydues:create'],
+              onClick: handleCreate,
+            },
+          ]"
+        />
       </template>
-      <template #action="{ row }">
-        <a-button type="link" size="small" @click="handleEdit(row)">编辑</a-button>
-        <a-button type="link" size="small" danger @click="handleDelete(row)">删除</a-button>
+      <template #actions="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: $t('common.edit'),
+              type: 'link',
+              icon: ACTION_ICON.EDIT,
+              auth: ['oa:party:partydues:update'],
+              onClick: handleEdit.bind(null, row),
+            },
+            {
+              label: $t('common.delete'),
+              type: 'link',
+              danger: true,
+              icon: ACTION_ICON.DELETE,
+              auth: ['oa:party:partydues:delete'],
+              popConfirm: {
+                title: $t('ui.actionMessage.deleteConfirm', [
+                  row.memberName ?? row.payMonth,
+                ]),
+                confirm: handleDelete.bind(null, row),
+              },
+            },
+          ]"
+        />
       </template>
     </Grid>
-    <FormModal @success="gridApi.query()" />
   </Page>
 </template>

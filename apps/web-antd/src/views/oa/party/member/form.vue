@@ -1,54 +1,87 @@
 <script lang="ts" setup>
 import type { PartyApi } from '#/api/oa/party';
+
+import { computed, ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
+
 import { message } from 'ant-design-vue';
+
 import { useVbenForm } from '#/adapter/form';
-import { createPartyMember, updatePartyMember, getPartyMember } from '#/api/oa/party';
+import {
+  createPartyMember,
+  getPartyMember,
+  updatePartyMember,
+} from '#/api/oa/party';
+import { $t } from '#/locales';
+
+import { useFormSchema } from './data';
 
 defineOptions({ name: 'PartyPartyMemberForm' });
+
 const emit = defineEmits(['success']);
+const formData = ref<PartyApi.PartyMember>();
+
+const getTitle = computed(() => {
+  return formData.value?.id
+    ? $t('ui.actionTitle.edit', ['党员档案'])
+    : $t('ui.actionTitle.create', ['党员档案']);
+});
+
 const [Form, formApi] = useVbenForm({
-  commonConfig: { componentProps: { class: 'w-full' } },
+  commonConfig: {
+    componentProps: {
+      class: 'w-full',
+    },
+    labelWidth: 100,
+  },
   layout: 'horizontal',
-  schema: [
-    { fieldName: 'id', component: 'Input', dependencies: { triggerFields: [''], show: () => false } },
-    { fieldName: 'name', label: '姓名', component: 'Input', componentProps: { placeholder: '请输入姓名' } },
-    { fieldName: 'orgId', label: '所属党组织编号', component: 'InputNumber' },
-    { fieldName: 'status', label: '状态', component: 'InputNumber' },
-  ],
+  schema: useFormSchema(),
   showDefaultActions: false,
 });
+
 const [Modal, modalApi] = useVbenModal({
-  async onOpenChange(isOpen) {
-    if (!isOpen) return;
-    const data = modalApi.getData<PartyApi.PartyMember>();
-    modalApi.lock();
-    try {
-      if (data?.id) {
-        const detail = await getPartyMember(data.id);
-        await formApi.setValues(detail);
-      } else {
-        await formApi.resetForm();
-      }
-    } finally { modalApi.unlock(); }
-  },
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
+    const data = (await formApi.getValues()) as PartyApi.PartyMember;
     try {
-      const values = await formApi.getValues();
-      if (values.id) await updatePartyMember(values);
-      else await createPartyMember(values);
-      message.success('保存成功');
+      await (formData.value?.id
+        ? updatePartyMember(data)
+        : createPartyMember(data));
       await modalApi.close();
       emit('success');
-    } finally { modalApi.unlock(); }
+      message.success($t('ui.actionMessage.operationSuccess'));
+    } finally {
+      modalApi.unlock();
+    }
+  },
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      formData.value = undefined;
+      return;
+    }
+    const data = modalApi.getData() as PartyApi.PartyMember | undefined;
+    if (!data?.id) {
+      await formApi.resetForm();
+      return;
+    }
+    modalApi.lock();
+    try {
+      formData.value = await getPartyMember(data.id);
+      await formApi.setValues(formData.value);
+    } finally {
+      modalApi.unlock();
+    }
   },
 });
 </script>
+
 <template>
-  <Modal title="党员档案" class="w-2/5">
-    <Form class="mx-4 mt-4" />
+  <Modal :title="getTitle" class="w-[700px]">
+    <Form class="mx-4" />
   </Modal>
 </template>
