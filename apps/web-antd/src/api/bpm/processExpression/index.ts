@@ -47,9 +47,4 @@ export async function deleteProcessExpression(id: number) {
   );
 }
 
-/** 导出流程表达式 */
-export async function exportProcessExpression(params: any) {
-  return requestClient.download('/bpm/process-expression/export-excel', {
-    params,
-  });
-}
+/** 删除流程表达式 */

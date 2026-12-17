@@ -43,6 +43,18 @@ export namespace BpmProcessInstanceApi {
     assigneeUser?: User;
   }
 
+  /** 流程实例 BPMN 模型视图 */
+  export interface BpmnModelView {
+    bpmnXml: string;
+    finishedSequenceFlowActivityIds?: string[];
+    finishedTaskActivityIds?: string[];
+    processInstance?: BpmProcessInstanceApi.ProcessInstance;
+    rejectedTaskActivityIds?: string[];
+    simpleModel?: any;
+    tasks?: BpmProcessInstanceApi.Task[];
+    unfinishedTaskActivityIds?: string[];
+  }
+
   /** 流程实例的用户信息 */
   export interface User {
     id: number;
@@ -204,7 +216,7 @@ export async function getNextApprovalNodes(params: any) {
 
 /** 获取流程实例 BPMN 模型视图 */
 export async function getProcessInstanceBpmnModelView(id: string) {
-  return requestClient.get<BpmProcessInstanceApi.ProcessInstance>(
+  return requestClient.get<BpmProcessInstanceApi.BpmnModelView>(
     `/bpm/process-instance/get-bpmn-model-view?id=${id}`,
   );
 }
