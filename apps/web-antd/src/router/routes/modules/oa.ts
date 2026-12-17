@@ -4,6 +4,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/oa',
     name: 'OaDetail',
+    redirect: '/oa/home',
     meta: {
       title: 'OA 办公',
       hideInMenu: true,
