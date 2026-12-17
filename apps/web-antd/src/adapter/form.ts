@@ -22,6 +22,8 @@ async function initSetupVbenForm() {
         ApiSelect: 'modelValue',
         ApiTreeSelect: 'modelValue',
         IconPicker: 'modelValue',
+        // Tinymce 富文本使用 defineModel('modelValue')，需显式映射，否则内容不写回表单
+        RichTextarea: 'modelValue',
         Checkbox: 'checked',
         Radio: 'checked',
         Switch: 'checked',
