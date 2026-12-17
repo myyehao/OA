@@ -9,19 +9,16 @@ import { parseId } from '@vben/utils';
 
 import { Button, Card, message, Spin } from 'ant-design-vue';
 
-import {
-  archiveOfficialDocReceive,
-  readOfficialDocReceive,
-} from '#/api/oa/officialdoc/action';
+import { readOfficialDocReceive } from '#/api/oa/officialdoc/action';
 import { getOfficialDocReceive } from '#/api/oa/officialdoc/receive';
 import { useDescription } from '#/components/description';
 import { FilePreview } from '#/components/file-preview';
 import { FileUpload } from '#/components/upload';
 
 import ArchiveModalComponent from '../../components/archive-modal.vue';
-import SendDetailContent from '../../send/detail/index.vue';
 import InstructionModalComponent from '../../components/instruction-modal.vue';
 import ProcessTimeline from '../../components/process-timeline.vue';
+import SendDetailContent from '../../send/detail/index.vue';
 import { useDetailSchema } from '../data';
 
 defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' });

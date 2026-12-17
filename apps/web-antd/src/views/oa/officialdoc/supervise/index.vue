@@ -6,14 +6,11 @@ import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
-
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSupervisePage } from '#/api/oa/officialdoc/action';
-import { $t } from '#/locales';
 
-import { useGridColumns, useGridFormSchema } from './data';
 import Detail from '../receive/modules/detail.vue';
+import { useGridColumns, useGridFormSchema } from './data';
 import SuperviseModal from './modules/supervise-modal.vue';
 
 defineOptions({ name: 'OaOfficialDocSupervise' });

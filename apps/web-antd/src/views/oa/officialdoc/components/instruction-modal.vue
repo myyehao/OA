@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { OaOfficialDocInstructionApi } from '#/api/oa/officialdoc/instruction';
 
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { formatDateTime } from '@vben/utils';

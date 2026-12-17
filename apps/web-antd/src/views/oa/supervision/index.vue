@@ -4,13 +4,17 @@ import type { OaTaskApi } from '#/api/oa/task';
 
 import { ref } from 'vue';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
+import { Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPublishedTaskPage } from '#/api/oa/task';
 import { OA_TASK_STATUS } from '#/views/oa/utils/constants';
+
+import Detail from '../task/list/modules/detail.vue';
+import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'OaSupervision' });
 
@@ -18,6 +22,11 @@ defineOptions({ name: 'OaSupervision' });
 type WarningLevel = 0 | 1 | 2;
 
 const now = ref(dayjs());
+
+const [DetailModal, detailModalApi] = useVbenModal({
+  connectedComponent: Detail,
+  destroyOnClose: true,
+});
 
 /** 获取任务预警级别 */
 function getWarningLevel(task: OaTaskApi.Task): WarningLevel {
@@ -52,131 +61,155 @@ function getDeadlineText(task: OaTaskApi.Task): string {
 
 function getWarningTag(level: WarningLevel) {
   if (level === 2) {
-    return { color: 'error', text: '已逾期' };
+    return { color: 'red', text: '已逾期' };
   }
   if (level === 1) {
-    return { color: 'warning', text: '临期' };
+    return { color: 'orange', text: '临期' };
   }
-  return { color: 'success', text: '正常' };
+  return { color: 'green', text: '正常' };
 }
 
-const statusText: Record<number, string> = {
-  [OA_TASK_STATUS.NEW]: '新任务',
-  [OA_TASK_STATUS.RECEIVED]: '已接收',
-  [OA_TASK_STATUS.IN_PROGRESS]: '进行中',
-  [OA_TASK_STATUS.SUBMITTED]: '已提交',
-  [OA_TASK_STATUS.COMPLETED]: '已完成',
-};
+/** 是否已超期 */
+function isOverdue(task: OaTaskApi.Task): boolean {
+  return getWarningLevel(task) === 2;
+}
+
+/** 查看任务详情 */
+function handleDetail(row: OaTaskApi.Task) {
+  detailModalApi.setData({ id: row.id, mode: 'published' }).open();
+}
+
+/** 刷新表格 */
+function handleRefresh() {
+  gridApi.query();
+}
+
+/** 统计概览：拉取当前筛选条件下的已发布任务统计 */
+const overview = ref({ overdue: 0, warning: 0, normal: 0, completed: 0 });
+async function loadOverview(formValues: Record<string, any> = {}) {
+  try {
+    const res = await getPublishedTaskPage({
+      pageNo: 1,
+      pageSize: 200,
+      ...formValues,
+    });
+    const list = res.list ?? [];
+    overview.value = {
+      overdue: list.filter((t) => getWarningLevel(t) === 2).length,
+      warning: list.filter((t) => getWarningLevel(t) === 1).length,
+      normal: list.filter(
+        (t) =>
+          getWarningLevel(t) === 0 && t.status !== OA_TASK_STATUS.COMPLETED,
+      ).length,
+      completed: list.filter((t) => t.status === OA_TASK_STATUS.COMPLETED)
+        .length,
+    };
+  } catch {
+    // 统计失败不阻断列表展示
+  }
+}
 
 const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
   gridOptions: {
-    columns: [
-      { field: 'title', title: '督办事项', minWidth: 200, showOverflow: 'tooltip' },
-      {
-        field: 'warning',
-        title: '预警',
-        width: 100,
-        formatter: ({ row }: any) => getWarningTag(getWarningLevel(row)).text,
-      },
-      {
-        field: 'status',
-        title: '进度',
-        width: 100,
-        formatter: ({ row }: any) => statusText[row.status] ?? '—',
-      },
-      {
-        field: 'publisherUserName',
-        title: '督办人',
-        width: 120,
-      },
-      {
-        field: 'endTime',
-        title: '办结时限',
-        width: 170,
-        formatter: ({ cellValue }: any) =>
-          cellValue ? dayjs(cellValue).format('YYYY-MM-DD HH:mm') : '—',
-      },
-      {
-        field: 'deadline',
-        title: '时限状态',
-        width: 120,
-        formatter: ({ row }: any) => getDeadlineText(row),
-      },
-      {
-        field: 'description',
-        title: '督办要求',
-        minWidth: 220,
-        showOverflow: 'tooltip',
-      },
-    ],
+    columns: useGridColumns(),
     height: 'auto',
-    pagerConfig: { enabled: true },
+    keepSource: true,
     rowConfig: { keyField: 'id', isHover: true },
-    toolbarConfig: { refresh: true },
     rowClassName: ({ row }: any) => {
       const level = getWarningLevel(row);
       return level === 2 ? 'row-overdue' : level === 1 ? 'row-warning' : '';
     },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
+    },
     proxyConfig: {
       ajax: {
-        query: async ({ page }) =>
-          await getPublishedTaskPage({
+        query: async ({ page }, formValues) => {
+          const params = {
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-          }),
+            ...formValues,
+          };
+          const [res] = await Promise.all([
+            getPublishedTaskPage(params),
+            loadOverview(formValues),
+          ]);
+          return res;
+        },
       },
     },
   } as VxeTableGridOptions<OaTaskApi.Task>,
 });
-
-/** 统计概览：拉全量已发布任务统计（用于顶部指示器） */
-const overview = ref({ overdue: 0, warning: 0, normal: 0, completed: 0 });
-async function loadOverview() {
-  const res = await getPublishedTaskPage({ pageNo: 1, pageSize: 200 });
-  const list = res.list ?? [];
-  overview.value = {
-    overdue: list.filter((t) => getWarningLevel(t) === 2).length,
-    warning: list.filter((t) => getWarningLevel(t) === 1).length,
-    normal: list.filter((t) => getWarningLevel(t) === 0 && t.status !== OA_TASK_STATUS.COMPLETED).length,
-    completed: list.filter((t) => t.status === OA_TASK_STATUS.COMPLETED).length,
-  };
-}
-loadOverview();
 </script>
 
 <template>
   <Page auto-content-height>
-    <div class="p-5">
-      <div class="mb-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-semibold text-foreground">督办督查</h2>
-          <p class="mt-1 text-sm text-muted-foreground">
-            跟踪督办事项办理时限，逾期与临期事项自动预警
-          </p>
-        </div>
-      </div>
+    <DetailModal @success="handleRefresh" />
 
-      <div class="mb-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+    <div class="flex h-full flex-col gap-4 p-5">
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
         <div class="rounded-lg border bg-card p-4 shadow-card">
           <div class="text-sm text-muted-foreground">已逾期</div>
-          <div class="mt-2 text-2xl font-semibold text-destructive">{{ overview.overdue }}</div>
+          <div class="mt-2 text-2xl font-semibold text-destructive">
+            {{ overview.overdue }}
+          </div>
         </div>
         <div class="rounded-lg border bg-card p-4 shadow-card">
           <div class="text-sm text-muted-foreground">临期(7天内)</div>
-          <div class="mt-2 text-2xl font-semibold text-warning">{{ overview.warning }}</div>
+          <div class="mt-2 text-2xl font-semibold text-warning">
+            {{ overview.warning }}
+          </div>
         </div>
         <div class="rounded-lg border bg-card p-4 shadow-card">
           <div class="text-sm text-muted-foreground">正常办理中</div>
-          <div class="mt-2 text-2xl font-semibold text-primary">{{ overview.normal }}</div>
+          <div class="mt-2 text-2xl font-semibold text-primary">
+            {{ overview.normal }}
+          </div>
         </div>
         <div class="rounded-lg border bg-card p-4 shadow-card">
           <div class="text-sm text-muted-foreground">已办结</div>
-          <div class="mt-2 text-2xl font-semibold text-success">{{ overview.completed }}</div>
+          <div class="mt-2 text-2xl font-semibold text-success">
+            {{ overview.completed }}
+          </div>
         </div>
       </div>
 
-      <div class="rounded-lg border bg-card p-2 shadow-card">
-        <Grid />
+      <div class="min-h-0 flex-1 rounded-lg border bg-card p-2 shadow-card">
+        <Grid table-title="督办督查事项">
+          <template #title="{ row }">
+            <span class="cursor-pointer text-primary" @click="handleDetail(row)">
+              {{ row.title }}
+            </span>
+            <Tag v-if="row.top" class="ml-1.5" color="red">置顶</Tag>
+          </template>
+          <template #warning="{ row }">
+            <Tag :color="getWarningTag(getWarningLevel(row)).color">
+              {{ getWarningTag(getWarningLevel(row)).text }}
+            </Tag>
+          </template>
+          <template #deadline="{ row }">
+            <span :class="isOverdue(row) ? 'text-red-600' : ''">
+              {{ getDeadlineText(row) }}
+            </span>
+          </template>
+          <template #actions="{ row }">
+            <TableAction
+              :actions="[
+                {
+                  label: '详情',
+                  type: 'link',
+                  icon: ACTION_ICON.VIEW,
+                  auth: ['oa:task:query'],
+                  onClick: handleDetail.bind(null, row),
+                },
+              ]"
+            />
+          </template>
+        </Grid>
       </div>
     </div>
   </Page>

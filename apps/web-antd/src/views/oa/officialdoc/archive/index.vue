@@ -4,22 +4,14 @@ import type { OaOfficialDocActionApi } from '#/api/oa/officialdoc/action';
 
 import { Page } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
-
-import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getArchivePage } from '#/api/oa/officialdoc/action';
-import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'OaOfficialDocArchive' });
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-const [Grid, gridApi] = useVbenVxeGrid({
+const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
   },

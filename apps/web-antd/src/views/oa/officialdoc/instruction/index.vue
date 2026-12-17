@@ -6,14 +6,11 @@ import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
-
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getInstructionPage } from '#/api/oa/officialdoc/instruction';
-import { $t } from '#/locales';
 
-import { useGridColumns, useGridFormSchema } from './data';
 import Detail from '../receive/modules/detail.vue';
+import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'OaOfficialDocInstruction' });
 
@@ -23,11 +20,6 @@ const [DetailModal, detailModalApi] = useVbenModal({
   connectedComponent: Detail,
   destroyOnClose: true,
 });
-
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
 
 /** 查看关联公文详情 */
 function handleDetail(row: OaOfficialDocInstructionApi.OfficialDocInstruction) {
@@ -45,7 +37,7 @@ function handleProcessDetail(row: OaOfficialDocInstructionApi.OfficialDocInstruc
   });
 }
 
-const [Grid, gridApi] = useVbenVxeGrid({
+const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
   },

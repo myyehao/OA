@@ -31,8 +31,6 @@ export namespace OaOfficialDocSendApi {
     signerUserId?: number; // 签发人编号
     signerName?: string; // 签发人
     sendDeptName?: string; // 发文部门
-    mainDeptNames?: string[]; // 主送部门
-    copyDeptNames?: string[]; // 抄送部门
     status?: number; // 审批状态
     processInstanceId?: string; // 流程实例编号
     sealApplyId?: number; // 关联用印申请编号
