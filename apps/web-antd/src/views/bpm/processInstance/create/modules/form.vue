@@ -3,6 +3,7 @@ import type { BpmProcessDefinitionApi } from '#/api/bpm/definition';
 import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
 
 import { computed, nextTick, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import {
   BpmCandidateStrategyEnum,
@@ -60,6 +61,7 @@ const emit = defineEmits(['cancel']);
 useFormCreate(); // 按需安装 form-create，需在渲染表单之前
 
 const { closeCurrentTab } = useTabs();
+const route = useRoute();
 
 const getTitle = computed(() => {
   return `流程表单 - ${props.selectProcessDefinition.name}`;
@@ -112,8 +114,9 @@ async function submitForm() {
     });
     // 关闭并提示
     message.success('发起流程成功');
+    const fromPortal = route.query.from === 'portal';
     await closeCurrentTab();
-    await router.push({ name: 'BpmProcessInstanceMy' });
+    await router.push(fromPortal ? '/portal/home' : { name: 'BpmProcessInstanceMy' });
   } finally {
     processInstanceStartLoading.value = false;
   }

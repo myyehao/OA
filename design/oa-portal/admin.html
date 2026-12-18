@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="dsh-design" content="web 1440x900">
+  <title>登录日志 · 管理后台</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header class="adm-top">
+  <div class="brand-mark" title="冈好通"><span class="brand-glyph">黄</span><span class="brand-caption">冈好通</span></div>
+  <nav class="adm-nav" aria-label="后台一级模块">
+    <a href="#" data-toast="门户中心：配置门户栏目与首页组件">门户中心</a>
+    <a href="#" data-toast="内容中心：管理信息与稿件">内容中心</a>
+    <a href="#" data-toast="流程中心：流程定义与表单">流程中心</a>
+    <a href="#" data-toast="应用中心：注册业务应用">应用中心</a>
+    <a href="#" data-toast="组织权限：用户、角色与授权">组织权限</a>
+    <a href="#" data-toast="系统管理：参数与字典">系统管理</a>
+    <a href="#" data-toast="集成管理：第三方系统对接">集成管理</a>
+    <a href="admin.html" class="on">运维管理</a>
+  </nav>
+  <div class="adm-right">
+    <a href="profile.html" class="back-portal"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-arrow-left-outline"></use></svg>返回门户</a>
+    <span class="avatar-photo"></span><span>业务管理员</span>
+  </div>
+</header>
+
+<div class="adm-crumb">所在位置：<b>运维管理</b> › <b>日志管理</b> › 登录日志</div>
+
+<div class="adm-body">
+  <aside class="adm-side">
+    <div class="side-root"><svg class="icon"><use href="icons.svg#ic-tabler-settings-outline"></use></svg>运维管理<svg class="icon chev"><use href="icons.svg#ic-tabler-chevron-down-outline"></use></svg></div>
+    <div class="side-group"><svg class="icon"><use href="icons.svg#ic-tabler-folder-outline"></use></svg>日志管理<svg class="icon chev"><use href="icons.svg#ic-tabler-chevron-down-outline"></use></svg></div>
+    <ul class="side-list">
+      <li class="on">登录日志</li>
+      <li data-toast="操作日志：记录后台关键操作">操作日志</li>
+      <li data-toast="外部接口日志：记录第三方调用">外部接口日志</li>
+      <li data-toast="历史日志：按年度归档查询">历史日志</li>
+      <li data-toast="日志设置：保留周期与级别">日志设置</li>
+      <li data-toast="日志情况：统计与趋势">日志情况</li>
+    </ul>
+    <div class="side-group" data-toast="消息中心：站内消息与推送配置"><svg class="icon"><use href="icons.svg#ic-tabler-message-outline"></use></svg>消息中心<svg class="icon chev"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg></div>
+  </aside>
+
+  <main class="adm-main">
+    <div class="filter-bar">
+      <div class="field"><label>登录名：</label><input class="f-name" id="fName" type="text" placeholder="请输入"></div>
+      <div class="field"><label>登录时间：</label><input class="f-date" type="text" placeholder="开始日期" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'"><svg class="icon date-ico"><use href="icons.svg#ic-tabler-calendar-outline"></use></svg></div>
+      <span style="font-size:15px;color:var(--text-2);margin:-0 0 0 -12px">至</span>
+      <div class="field"><input class="f-date" type="text" placeholder="结束日期" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'"><svg class="icon date-ico"><use href="icons.svg#ic-tabler-calendar-outline"></use></svg></div>
+      <button class="btn-solid" id="btnSearch">搜索</button>
+      <button class="btn-text" id="btnClear">清除</button>
+      <button class="btn-expand" data-toast="展开更多查询条件：登录类型、登录结果">展开<svg class="icon icon-sm"><use href="icons.svg#ic-tabler-chevron-down-outline"></use></svg></button>
+      <button class="btn-export" data-toast="已导出登录日志（92 条）">导出</button>
+    </div>
+
+    <div class="log-card">
+      <div class="quick-tabs">
+        <button class="on" data-range="今天">今天</button>
+        <button data-range="本周">本周</button>
+        <button data-range="本月">本月</button>
+        <button data-range="全部">全部</button>
+      </div>
+      <table class="log-table">
+        <colgroup><col style="width:16%"><col style="width:13%"><col style="width:16%"><col style="width:20%"><col style="width:15%"><col style="width:20%"></colgroup>
+        <thead><tr>
+          <th>登录名<span class="sort">▲<br>▼</span><span class="dots">⋮⋮</span></th>
+          <th>姓名<span class="sort">▲<br>▼</span><span class="dots">⋮⋮</span></th>
+          <th>IP地址<span class="sort">▲<br>▼</span><span class="dots">⋮⋮</span></th>
+          <th>登录时间<span class="sort">▲<br>▼</span><span class="dots">⋮⋮</span></th>
+          <th>登录类型<span class="sort">▲<br>▼</span><span class="dots">⋮⋮</span></th>
+          <th>登录结果<span class="sort">▲<br>▼</span><span class="dots">⋮⋮</span></th>
+        </tr></thead>
+        <tbody id="logRows"></tbody>
+      </table>
+      <div class="pager">
+        <button disabled style="color:#b6c0cc">上一页</button>
+        <button class="on">1</button><button data-page="2">2</button><button data-page="3">3</button>
+        <button data-page="4">4</button><button data-page="5">5</button><span class="gap">…</span><button data-page="10">10</button>
+        <button data-toast="已跳转到下一页">下一页</button>
+        <span class="jump">跳转到 <input type="text" id="jumpInput" aria-label="跳转页码"> <button id="jumpGo">Go</button></span>
+        <span class="count"><select aria-label="每页条数"><option>10</option><option>20</option><option>50</option></select> 条　共 <b>92</b> 条</span>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="accel">点我加速！ ×</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  var logs = [
+    ['whsys', '业务管理员', '111.47.93.199', '2026-12-17 15:29:14', '进入后台', '登录成功'],
+    ['whsys', '业务管理员', '111.47.93.199', '2026-12-17 15:24:44', '前台登录', '登录成功'],
+    ['whsys', '业务管理员', '111.47.93.199', '2026-12-17 15:23:14', '进入后台', '登录成功'],
+    ['18907252789', '雷曦', '111.47.94.38', '2026-12-17 15:22:58', '前台登录', '登录成功'],
+    ['15971393888', '杨英杰', '223.104.122.225', '2026-12-17 15:22:55', 'evoPortal H5登录', '登录成功'],
+    ['15971393888', '杨英杰', '10.110.248.67', '2026-12-17 15:22:54', '其它登录', '登录成功'],
+    ['whsys', '业务管理员', '111.47.93.199', '2026-12-17 15:21:53', '前台登录', '登录成功'],
+    ['whsys', '业务管理员', '111.47.93.199', '2026-12-17 15:20:23', '前台登录', '登录成功'],
+    ['whsys', '业务管理员', '111.47.93.199', '2026-12-17 15:20:10', '前台登录', '您输入的登录名或密码错误！'],
+    ['13871981151', '桂亮华', '111.47.92.97', '2026-12-17 15:10:57', '前台登录', '登录成功']
+  ];
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function render(keyword) {
+    keyword = (keyword || '').trim();
+    var rows = logs.filter(function (r) { return !keyword || r[0].indexOf(keyword) >= 0 || r[1].indexOf(keyword) >= 0; });
+    document.getElementById('logRows').innerHTML = rows.map(function (r) {
+      return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + r[3] +
+        '</td><td' + (r[4] === '进入后台' ? ' class="type-tag"' : '') + '>' + esc(r[4]) +
+        '</td><td' + (r[5] !== '登录成功' ? ' class="fail"' : '') + '>' + esc(r[5]) + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:#8c9aab;padding:34px">没有符合条件的登录日志</td></tr>';
+  }
+  render();
+  var timer;
+  function toast(msg) {
+    var el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(timer); timer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+  document.getElementById('btnSearch').addEventListener('click', function () {
+    render(document.getElementById('fName').value); toast('查询完成');
+  });
+  document.getElementById('btnClear').addEventListener('click', function () {
+    document.getElementById('fName').value = ''; render(); toast('查询条件已清除');
+  });
+  document.getElementById('jumpGo').addEventListener('click', function () {
+    var v = document.getElementById('jumpInput').value.trim();
+    if (v) toast('已跳转到第 ' + v + ' 页');
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-toast]');
+    if (t) { e.preventDefault(); toast(t.getAttribute('data-toast')); }
+    var tab = e.target.closest('.quick-tabs button');
+    if (tab) {
+      document.querySelectorAll('.quick-tabs button').forEach(function (b) { b.classList.remove('on'); });
+      tab.classList.add('on'); toast('已切换到「' + tab.getAttribute('data-range') + '」');
+    }
+    var p = e.target.closest('[data-page]');
+    if (p) toast('已跳转到第 ' + p.getAttribute('data-page') + ' 页');
+    var li = e.target.closest('.side-list li:not(.on)');
+    if (li && li.getAttribute('data-toast')) toast(li.getAttribute('data-toast'));
+  });
+</script>
+</body>
+</html>

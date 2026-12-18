@@ -70,6 +70,8 @@ async function getList() {
         return;
       }
       await handleSelect(processDefinition, processInstance.formVariables);
+    } else if (route.query.from === 'portal' && typeof route.query.definitionId === 'string') {
+      await selectPortalDefinition(route.query.definitionId);
     }
   } finally {
     loading.value = false;
@@ -144,6 +146,29 @@ async function handleSelect(
   await nextTick();
   processDefinitionDetailRef.value?.initProcessInfo(row, formVariables);
 }
+
+/** 门户传入的流程必须存在于当前用户可发起的列表中。 */
+async function selectPortalDefinition(id: string) {
+  const definition = processDefinitionList.value.find((item) => item.id === id);
+  if (!definition) {
+    selectProcessDefinition.value = undefined;
+    message.warning('该流程已不可发起，请从列表中选择其他流程');
+    return;
+  }
+  await handleSelect(definition);
+}
+
+watch(
+  () => [route.name, route.query.from, route.query.definitionId],
+  async ([name, from, id]) => {
+    if (name !== 'BpmProcessInstanceCreate' || from !== 'portal' || loading.value) return;
+    if (typeof id === 'string' && id) {
+      await selectPortalDefinition(id);
+    } else {
+      selectProcessDefinition.value = undefined;
+    }
+  },
+);
 
 /** 过滤出有流程的分类列表。目的：只展示有流程的分类 */
 const availableCategories = computed(() => {

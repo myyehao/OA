@@ -1,0 +1,47 @@
+/* 协同办公门户 · 设计变量（取自门户 / 后台两张截图的政务蓝） */
+:root {
+  --brand: #0e76d8;
+  --brand-hover: #0a68c0;
+  --brand-deep: #1b62ad;
+  --brand-ink: #0d5fa8;
+  --brand-soft: #eaf3ff;
+  --brand-line: #c9dff8;
+
+  --bg: #f1f4f9;
+  --surface: #ffffff;
+  --surface-2: #f7f9fc;
+  --text: #1d2a38;
+  --text-2: #3d4c5c;
+  --muted: #6a7b8d;
+  --line: #e3e9f0;
+  --line-2: #d4dde7;
+
+  --danger: #e5392f;
+  --danger-soft: #fff0ee;
+  --warn: #c47a00;
+  --success: #1a8a52;
+  --success-soft: #e9f7ef;
+
+  --flow-yellow: #f6c445;
+  --flow-green: #2ec4a6;
+  --flow-red: #f47b7b;
+  --flow-blue: #4b9bf0;
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 3px rgba(20, 48, 80, .07), 0 1px 2px rgba(20, 48, 80, .04);
+  --shadow-md: 0 4px 14px rgba(20, 48, 80, .10), 0 12px 32px rgba(20, 48, 80, .06);
+  --shadow-lg: 0 2px 8px rgba(20, 48, 80, .08), 0 24px 56px -12px rgba(20, 48, 80, .28);
+
+  --font: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", -apple-system, system-ui, sans-serif;
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-sheet: 320ms;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-sheet: cubic-bezier(.32, .72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-sheet: 0ms; }
+}

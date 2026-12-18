@@ -3,8 +3,8 @@ import type { OaMailAccountApi } from '#/api/oa/mail/account';
 import type { OaMailFolderApi } from '#/api/oa/mail/folder';
 import type { OaMailMessageApi } from '#/api/oa/mail/message';
 
-import { computed, onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
@@ -35,6 +35,8 @@ import MailMessageList from './modules/message-list.vue';
 defineOptions({ name: 'OaMailInbox' });
 
 const router = useRouter();
+const route = useRoute();
+const initialized = ref(false);
 const loading = ref(false); // 列表加载中
 const detailLoading = ref(false); // 详情加载中
 const syncing = ref(false); // 同步中
@@ -121,7 +123,8 @@ async function handleAccountChange() {
   if (accountId) {
     folders.value = await getMailFolderList(accountId);
   }
-  handleQuery();
+  queryParams.pageNo = 1;
+  await getList();
 }
 
 /** 手动全量同步索引，不受当前列表页码影响，不创建后台 Job */
@@ -263,6 +266,43 @@ function handleComposeSuccess() {
   getList();
 }
 
+/** 从门户定位收件箱中的邮件；仅接受本人已启用账号的记录。 */
+async function openPortalMessage() {
+  if (!initialized.value || route.name !== 'PortalModule_mail' || route.query.from !== 'portal') return;
+  const messageId = Number(route.query.messageId);
+  const accountId = Number(route.query.accountId);
+  const validMessage = Number.isSafeInteger(messageId) && messageId > 0;
+  const account = accounts.value.find((item) => item.id === accountId);
+  const query = { ...route.query };
+  delete query.from;
+  delete query.accountId;
+  delete query.messageId;
+  await router.replace({ query });
+  if (!validMessage || !account?.id) {
+    message.warning('邮件入口已失效，请从收件箱选择');
+    return;
+  }
+  if (
+    queryParams.accountId !== account.id ||
+    queryParams.folderKey !== OA_MAIL_FOLDER_KEY.INBOX ||
+    queryParams.pageNo !== 1 || queryParams.keyword || filter.value !== 'all'
+  ) {
+    queryParams.accountId = account.id;
+    await handleAccountChange();
+  }
+  const row = list.value.find((item) => item.id === messageId);
+  if (!row) {
+    message.warning('该邮件不在当前收件箱首页，请在列表中查找');
+    return;
+  }
+  await handleDetail(row);
+}
+
+watch(
+  () => [route.name, route.query.from, route.query.accountId, route.query.messageId],
+  () => { void openPortalMessage(); },
+);
+
 /** 初始化 */
 onMounted(async () => {
   accounts.value = await getMailAccountList(CommonStatusEnum.ENABLE);
@@ -270,6 +310,8 @@ onMounted(async () => {
     accounts.value.find((account) => account.defaultStatus) || accounts.value[0]
   )?.id;
   await handleAccountChange();
+  initialized.value = true;
+  await openPortalMessage();
 });
 </script>
 

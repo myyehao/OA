@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="dsh-design" content="web 1440x900">
+  <title>门户首页 · 冈好通协同办公</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-mark" title="冈好通"><span class="brand-glyph">黄</span><span class="brand-caption">冈好通</span></div>
+  <nav class="nav" aria-label="主导航">
+    <a href="index.html" class="on"><svg class="icon"><use href="icons.svg#ic-tabler-home-outline"></use></svg>门户</a>
+    <a href="#" data-toast="公文管理：起草、收发与归档"><svg class="icon"><use href="icons.svg#ic-tabler-file-outline"></use></svg>公文管理</a>
+    <a href="#" data-toast="事务审批：待办 3 项"><svg class="icon"><use href="icons.svg#ic-tabler-clipboard-outline"></use></svg>事务审批</a>
+    <a href="#" data-toast="通知管理：暂无新通知"><svg class="icon"><use href="icons.svg#ic-tabler-bell-outline"></use></svg>通知管理</a>
+    <a href="#" data-toast="安全邮件：收件箱 2 封"><svg class="icon"><use href="icons.svg#ic-tabler-shield-check-outline"></use></svg>安全邮件</a>
+    <a href="#" data-toast="会议管理：本周 2 场会议"><svg class="icon"><use href="icons.svg#ic-tabler-message-outline"></use></svg>会议管理</a>
+    <a href="#" data-toast="公文交换：待交换 0 件"><svg class="icon"><use href="icons.svg#ic-tabler-switch-horizontal-outline"></use></svg>公文交换</a>
+    <a href="#" data-toast="督查督办：待反馈 1 项"><svg class="icon"><use href="icons.svg#ic-tabler-check-outline"></use></svg>督查督办</a>
+    <a href="#" data-toast="项目督查：在办项目 6 个"><svg class="icon"><use href="icons.svg#ic-tabler-briefcase-outline"></use></svg>项目督查</a>
+    <a href="#" data-toast="更多应用：共 18 个业务系统"><svg class="icon"><use href="icons.svg#ic-tabler-layout-grid-outline"></use></svg>更多</a>
+  </nav>
+  <div class="top-tools">
+    <button class="tool" id="searchBtn" title="全局搜索" aria-label="全局搜索"><svg class="icon"><use href="icons.svg#ic-tabler-search-outline"></use></svg></button>
+    <button class="tool" data-toast="快捷新建：新建公文 / 发起流程 / 发布信息 / 新建日程" title="快捷新建" aria-label="快捷新建"><svg class="icon"><use href="icons.svg#ic-tabler-plus-outline"></use></svg></button>
+    <button class="tool" data-toast="消息提醒：暂无新消息" title="消息提醒" aria-label="消息提醒"><svg class="icon"><use href="icons.svg#ic-tabler-bell-outline"></use></svg></button>
+    <button class="tool" data-toast="帮助中心：操作手册与常见问题" title="帮助" aria-label="帮助"><svg class="icon"><use href="icons.svg#ic-tabler-help-outline"></use></svg><span class="tool-badge">68</span></button>
+    <button class="user-chip" id="userBtn" title="个人中心">
+      <span class="avatar-photo"></span><span>业务管理员</span>
+      <svg class="icon icon-sm"><use href="icons.svg#ic-tabler-chevron-down-outline"></use></svg>
+    </button>
+  </div>
+</header>
+
+<div class="search-pop" id="searchPop">
+  <input type="search" id="searchInput" placeholder="搜索公文、流程、通知…" aria-label="全局搜索">
+  <p>输入关键词后回车，检索门户内所有业务数据</p>
+</div>
+
+<div class="dropdown" id="userMenu">
+  <div class="dd-head"><b>业务管理员</b><span>黄冈国有资本投资运营集团有限公司 / 综合部</span></div>
+  <a href="profile.html"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-user-outline"></use></svg>个人中心</a>
+  <a href="#" data-toast="账号设置：修改密码、绑定手机"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-settings-outline"></use></svg>账号设置</a>
+  <a href="login.html"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-logout-outline"></use></svg>退出登录</a>
+</div>
+
+<main class="wrap">
+  <!-- 第一排：公文办理提醒 + 待办文件 -->
+  <div class="row row-a">
+    <section class="card">
+      <div class="card-head"><span class="card-title">公文办理提醒</span></div>
+      <div class="remind">
+        <button class="tile-btn" id="todoTile" title="待办公文">
+          <span class="tile-box"><svg class="tile-glyph"><use href="icons.svg#ic-tabler-pencil-outline"></use></svg></span>
+          <span class="tile-badge">28</span>
+          <span class="tile-label">待办公文</span>
+        </button>
+        <button class="tile-btn" id="readTile" title="待阅公文">
+          <span class="tile-box red"><svg class="tile-glyph"><use href="icons.svg#ic-tabler-file-outline"></use></svg></span>
+          <span class="tile-label">待阅公文</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs" id="docTabs">
+        <button class="on" data-key="todo">待办文件(45)</button>
+        <button data-key="reading">待阅文件(23)</button>
+        <button data-key="mine">我的文件(46)</button>
+        <span class="tabs-tools">
+          <button data-toast="列表已刷新" title="刷新" aria-label="刷新"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-refresh-outline"></use></svg></button>
+          <button data-toast="更多设置：列显示与排序" title="更多" aria-label="更多"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-dots-outline"></use></svg></button>
+        </span>
+      </div>
+      <table class="dt">
+        <colgroup><col><col class="c-owner"><col class="c-date"><col class="c-step"></colgroup>
+        <thead><tr><th>标题</th><th class="c-owner">发起人</th><th class="c-date">日期</th><th class="c-step">审批环节</th></tr></thead>
+        <tbody id="docRows"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- 第二排：快速新建 + 常用流程 -->
+  <div class="row row-b">
+    <section class="card">
+      <div class="card-head"><span class="card-title">快速新建</span>
+        <span class="card-tools">
+          <button data-toast="快捷入口已刷新" title="刷新" aria-label="刷新"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-refresh-outline"></use></svg></button>
+          <button data-toast="更多设置：自定义快捷入口" title="更多" aria-label="更多"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-dots-outline"></use></svg></button>
+        </span>
+      </div>
+      <div class="quick">
+        <button class="tile-btn" data-toast="已打开「新建公文」">
+          <span class="tile-box orange"><svg class="tile-glyph"><use href="icons.svg#ic-tabler-pencil-outline"></use></svg></span><span class="tile-label">新建公文</span>
+        </button>
+        <button class="tile-btn" data-toast="已打开「发起流程」">
+          <span class="tile-box"><svg class="tile-glyph"><use href="icons.svg#ic-tabler-pencil-outline"></use></svg></span><span class="tile-label">发起流程</span>
+        </button>
+        <button class="tile-btn" data-toast="已打开「发布信息」">
+          <span class="tile-box yellow"><svg class="tile-glyph"><use href="icons.svg#ic-tabler-layout-grid-outline"></use></svg></span><span class="tile-label">发布信息</span>
+        </button>
+        <button class="tile-btn" data-toast="已打开「新建日程」">
+          <span class="tile-box"><svg class="tile-glyph"><use href="icons.svg#ic-tabler-calendar-outline"></use></svg></span><span class="tile-label">新建日程</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="card-title">常用流程</span>
+        <span class="card-tools">
+          <button data-toast="常用流程已刷新" title="刷新" aria-label="刷新"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-refresh-outline"></use></svg></button>
+          <button data-toast="更多设置：管理常用流程" title="更多" aria-label="更多"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-dots-outline"></use></svg></button>
+        </span>
+      </div>
+      <div class="flows" id="flows"></div>
+    </section>
+  </div>
+
+  <!-- 第三排：最新信息 + 收件箱 -->
+  <div class="row row-c">
+    <section class="card">
+      <div class="card-head"><span class="card-title">最新信息</span>
+        <span class="card-tools">
+          <button data-toast="最新信息已刷新" title="刷新" aria-label="刷新"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-refresh-outline"></use></svg></button>
+          <button data-toast="更多设置：信息栏目" title="更多" aria-label="更多"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-dots-outline"></use></svg></button>
+        </span>
+      </div>
+      <div class="list">
+        <div class="list-row"><i class="bullet"></i><span class="lbl">通知…</span><a class="txt" href="#" data-toast="打开通知：测试图片">测试图片</a><span class="date">2025-04-29</span></div>
+        <div class="list-row"><i class="bullet"></i><span class="lbl">常用</span><a class="txt" href="#" data-toast="打开文档：正文附件下载说明">正文附件</a><span class="date">2025-01-10</span></div>
+        <div class="list-row"><i class="bullet"></i><span class="lbl">制度</span><a class="txt" href="#" data-toast="打开制度：公文处理办法（修订）">公文处理办法（修订）</a><span class="date">2024-12-18</span></div>
+        <div class="list-row"><i class="bullet"></i><span class="lbl">公告</span><a class="txt" href="#" data-toast="打开公告：关于启用新版门户的通知">关于启用新版门户的通知</a><span class="date">2024-11-06</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="card-title">收件箱(2)</span>
+        <span class="card-tools">
+          <button data-toast="收件箱已刷新" title="刷新" aria-label="刷新"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-refresh-outline"></use></svg></button>
+          <button data-toast="更多设置：邮件过滤" title="更多" aria-label="更多"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-dots-outline"></use></svg></button>
+        </span>
+      </div>
+      <div class="list">
+        <div class="list-row"><svg class="icon mail-ico"><use href="icons.svg#ic-tabler-mail-outline"></use></svg><a class="txt" href="#" data-toast="打开邮件：测试"><b>测试</b></a><span class="txt">业务管理员</span><span class="txt">市城乡产业供应…</span><span class="date">2025-06-12</span></div>
+        <div class="list-row"><svg class="icon mail-ico"><use href="icons.svg#ic-tabler-mail-outline"></use></svg><a class="txt" href="#" data-toast="打开邮件：6月办公用品申领"><b>6月办公用品申领</b></a><span class="txt">业务管理员</span><span class="txt">市城乡产业供应…</span><span class="date">2025-03-10</span></div>
+        <div class="list-row"><svg class="icon mail-ico"><use href="icons.svg#ic-tabler-mail-outline"></use></svg><a class="txt" href="#" data-toast="打开邮件：会议纪要（第 12 期）">会议纪要（第 12 期）</a><span class="txt">综合部</span><span class="txt">黄冈国投</span><span class="date">2025-01-22</span></div>
+        <div class="list-row"><svg class="icon mail-ico"><use href="icons.svg#ic-tabler-mail-outline"></use></svg><a class="txt" href="#" data-toast="打开邮件：年度考核填报提醒">年度考核填报提醒</a><span class="txt">人力资源部</span><span class="txt">黄冈国投</span><span class="date">2024-12-30</span></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="floaters">
+  <div class="float-avatar" title="智能助手"><span class="avatar-photo"></span></div>
+  <button class="float-chat" data-toast="智能助手：有什么可以帮您？" title="智能助手" aria-label="智能助手"><svg class="icon"><use href="icons.svg#ic-tabler-message-outline"></use></svg></button>
+</div>
+<div class="scroll-hint"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  var docs = {
+    todo: [
+      ['【公文管理】测试已被黄冈国有资本投资运营集团有限公司/综合部杨…', '杨英杰', '2026-10-19', '发起人', ''],
+      ['【事务审批】万户管理员 的111 黄冈国投备案审批表已被黄冈国有资…', '杨英杰', '2026-10-19', '拟办意见', ''],
+      ['【公文管理】1111已被黄冈国有资本投资运营集团有限公司/综合部杨…', '杨英杰', '2026-10-19', '发起人', ''],
+      ['【公文管理】业务管理员 的测试', '业务…', '2026-10-12', '部门会签意见', ''],
+      ['【公文管理】业务管理员 的1行政收文_（内部测试）', '业务…', '2026-05-27', '综合部负责人', ''],
+      ['【督查督办】待反馈：待反馈需要您办理', '业务…', '2026-05-08', '待反馈', 'warn']
+    ],
+    reading: [
+      ['【公文管理】关于 2026 年第四季度经营分析会有关事项的通知', '杨英杰', '2026-10-18', '待阅', 'blue'],
+      ['【通知管理】关于做好冬季安全生产检查工作的通知', '综合部', '2026-10-16', '待阅', 'blue'],
+      ['【公文交换】市城乡产业供应链公司来文（黄冈国投办〔2026〕42 号）', '杨英杰', '2026-10-15', '待阅', 'blue'],
+      ['【会议管理】数字化平台建设项目周例会纪要', '业务…', '2026-10-12', '已阅', ''],
+      ['【公文管理】1111已被黄冈国有资本投资运营集团有限公司/综合部杨…', '杨英杰', '2026-10-09', '已阅', ''],
+      ['【督查督办】关于督办事项办理进度的情况通报', '业务…', '2026-09-28', '已阅', '']
+    ],
+    mine: [
+      ['【公文管理】业务管理员 的1行政收文_（内部测试）', '业务…', '2026-05-27', '办理中', 'blue'],
+      ['【公文管理】业务管理员 的测试', '业务…', '2026-10-12', '办理中', 'blue'],
+      ['【事务审批】出差申请（武汉，2026-09-14 至 09-16）', '业务…', '2026-09-12', '已办结', ''],
+      ['【发文流程】1行政发文_内部（黄冈国投发〔2026〕18 号）', '业务…', '2026-08-30', '已办结', ''],
+      ['【收文流程】部室意见（关于办公用房调整方案）', '业务…', '2026-07-21', '已办结', ''],
+      ['【收文流程】领导批示（关于数字化平台预算的批复）', '业务…', '2026-06-05', '已归档', '']
+    ]
+  };
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function renderDocs(key) {
+    document.getElementById('docRows').innerHTML = docs[key].map(function (r) {
+      return '<tr><td class="c-title"><a href="#" data-toast="打开文件：' + esc(r[0].slice(0, 18)) + '…">' +
+        (r[0].indexOf('督查督办') === 1 || r[0].indexOf('事务审批') === 1 ? '<span class="mark">' + esc(r[0]) + '</span>' : esc(r[0])) +
+        '</a></td><td class="c-owner">' + esc(r[1]) + '</td><td class="c-date">' + r[2] +
+        '</td><td class="c-step"><span class="pill ' + r[4] + '">' + esc(r[3]) + '</span></td></tr>';
+    }).join('');
+  }
+  renderDocs('todo');
+
+  var flowGlyph = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6 L18 16.4 M6 16.4 L12 6.6 M6 16.4 L18 16.4" stroke="#fff" stroke-width="1.5" fill="none"/><circle cx="12" cy="6" r="2.5" fill="#fff"/><circle cx="6" cy="17" r="2.5" fill="#fff"/><circle cx="18" cy="17" r="2.5" fill="#fff"/></svg>';
+  var flows = [
+    ['黄冈国投信息上…', '黄冈国投', 'y'], ['数字化平台会议…', '数字化平台', 'g'], ['数字化平台出差…', '数字化平台', 'r'],
+    ['工会福利发放事…', '数字化平台', 'b'], ['1行政发文_内部…', '发文流程', 'y'], ['1行政收文_（内…', '收文流程', 'g'],
+    ['领导批示', '收文流程', 'r'], ['部室意见', '收文流程', 'b'], ['请示报告', '发文流程', 'y']
+  ];
+  document.getElementById('flows').innerHTML = flows.map(function (f) {
+    return '<button class="flow ' + f[2] + '" data-toast="发起流程：' + f[0] + '"><span class="dot">' + flowGlyph +
+      '</span><span class="flow-txt"><b>' + f[0] + '</b><span>' + f[1] + '</span></span></button>';
+  }).join('');
+
+  var toastTimer;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-toast]');
+    if (t) { e.preventDefault(); toast(t.getAttribute('data-toast')); }
+    var tab = e.target.closest('#docTabs button[data-key]');
+    if (tab) {
+      document.querySelectorAll('#docTabs button[data-key]').forEach(function (b) { b.classList.remove('on'); });
+      tab.classList.add('on'); renderDocs(tab.getAttribute('data-key'));
+    }
+    if (!e.target.closest('#userBtn')) document.getElementById('userMenu').classList.remove('open');
+    if (!e.target.closest('#searchBtn') && !e.target.closest('#searchPop')) document.getElementById('searchPop').classList.remove('open');
+  });
+  document.getElementById('userBtn').addEventListener('click', function () {
+    document.getElementById('userMenu').classList.toggle('open');
+  });
+  document.getElementById('searchBtn').addEventListener('click', function () {
+    var p = document.getElementById('searchPop'); p.classList.toggle('open');
+    if (p.classList.contains('open')) document.getElementById('searchInput').focus();
+  });
+  document.getElementById('searchInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && this.value.trim()) { toast('正在检索「' + this.value.trim() + '」'); this.value = ''; document.getElementById('searchPop').classList.remove('open'); }
+  });
+  document.getElementById('todoTile').addEventListener('click', function () {
+    document.querySelector('#docTabs button[data-key="todo"]').click(); toast('待办公文：共 28 件');
+  });
+  document.getElementById('readTile').addEventListener('click', function () {
+    document.querySelector('#docTabs button[data-key="reading"]').click(); toast('待阅公文：共 23 件');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN" data-state="admin">
+<head>
+  <meta charset="utf-8">
+  <meta name="dsh-design" content="web 1440x900">
+  <meta name="dsh-states" content="admin:已授权账号, member:普通账号">
+  <title>个人中心 · 冈好通协同办公</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-mark" title="冈好通"><span class="brand-glyph">黄</span><span class="brand-caption">冈好通</span></div>
+  <nav class="nav" aria-label="主导航">
+    <a href="index.html"><svg class="icon"><use href="icons.svg#ic-tabler-home-outline"></use></svg>门户</a>
+    <a href="index.html"><svg class="icon"><use href="icons.svg#ic-tabler-file-outline"></use></svg>公文管理</a>
+    <a href="index.html"><svg class="icon"><use href="icons.svg#ic-tabler-clipboard-outline"></use></svg>事务审批</a>
+    <a href="index.html"><svg class="icon"><use href="icons.svg#ic-tabler-bell-outline"></use></svg>通知管理</a>
+    <a href="index.html"><svg class="icon"><use href="icons.svg#ic-tabler-shield-check-outline"></use></svg>安全邮件</a>
+    <a href="index.html"><svg class="icon"><use href="icons.svg#ic-tabler-message-outline"></use></svg>会议管理</a>
+    <a href="index.html"><svg class="icon"><use href="icons.svg#ic-tabler-layout-grid-outline"></use></svg>更多</a>
+  </nav>
+  <div class="top-tools">
+    <button class="tool" data-toast="帮助中心：操作手册与常见问题" title="帮助" aria-label="帮助"><svg class="icon"><use href="icons.svg#ic-tabler-help-outline"></use></svg></button>
+    <button class="user-chip" id="userBtn"><span class="avatar-photo"></span><span>业务管理员</span><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-chevron-down-outline"></use></svg></button>
+  </div>
+</header>
+
+<div class="dropdown" id="userMenu">
+  <div class="dd-head"><b>业务管理员</b><span>黄冈国有资本投资运营集团有限公司 / 综合部</span></div>
+  <a href="profile.html"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-user-outline"></use></svg>个人中心</a>
+  <a href="login.html"><svg class="icon icon-sm"><use href="icons.svg#ic-tabler-logout-outline"></use></svg>退出登录</a>
+</div>
+
+<main class="wrap">
+  <div class="page-head"><h1>个人中心</h1><span>账号资料与已开通的系统入口</span></div>
+  <div class="profile-grid">
+    <section class="card profile-card">
+      <span class="avatar-photo lg"></span>
+      <h2>业务管理员</h2>
+      <p class="role">系统管理员 · 综合部</p>
+      <dl class="kv">
+        <div><dt>登录名</dt><dd>whsys</dd></div>
+        <div><dt>所属单位</dt><dd>黄冈国有资本投资运营集团有限公司</dd></div>
+        <div><dt>所属部门</dt><dd>综合部</dd></div>
+        <div><dt>手机号</dt><dd>189 **** 2789</dd></div>
+        <div><dt>最近登录</dt><dd>2026-12-17 15:29:14</dd></div>
+      </dl>
+      <a class="btn-line" href="index.html" style="display:inline-flex;align-items:center;justify-content:center;margin-top:18px;width:100%">返回门户首页</a>
+    </section>
+
+    <div>
+      <!-- 有权限：显示「进入后台」 -->
+      <section class="card" style="padding:20px">
+        <div class="perm-head"><h2>系统入口</h2><span>仅显示本账号已获授权的入口</span></div>
+        <div class="gate grant-only">
+          <span class="gate-ico"><svg class="icon"><use href="icons.svg#ic-tabler-settings-outline"></use></svg></span>
+          <div class="gate-txt">
+            <h3>管理后台 <span class="gate-tag">已授权</span></h3>
+            <p>门户中心、内容中心、流程中心、应用中心、组织权限、系统管理、集成管理、运维管理</p>
+          </div>
+          <a class="btn-primary" href="admin.html">进入后台</a>
+        </div>
+        <!-- 无权限：不出现后台入口 -->
+        <div class="gate locked deny-only">
+          <span class="gate-ico"><svg class="icon"><use href="icons.svg#ic-tabler-lock-outline"></use></svg></span>
+          <div class="gate-txt">
+            <h3>管理后台 <span class="gate-tag">未开通</span></h3>
+            <p>本账号未获后台授权，如需开通请联系系统管理员在「组织权限」中分配角色。</p>
+          </div>
+          <button class="btn-line" disabled style="opacity:.6;cursor:not-allowed">无访问权限</button>
+        </div>
+        <div class="gate" style="background:var(--surface-2);border-color:var(--line)">
+          <span class="gate-ico" style="background:#3a8f8c"><svg class="icon"><use href="icons.svg#ic-tabler-file-outline"></use></svg></span>
+          <div class="gate-txt"><h3>协同办公门户</h3><p>公文办理、事务审批、通知公告、安全邮件、会议与常用流程</p></div>
+          <a class="btn-line" href="index.html">前往门户</a>
+        </div>
+      </section>
+
+      <section class="card perm-card" style="margin-top:16px">
+        <h3>账号已分配的角色与权限</h3>
+        <div class="perm-tags grant-only">
+          <span class="hi">系统管理员</span><span class="hi">门户中心</span><span class="hi">内容中心</span><span class="hi">流程中心</span>
+          <span class="hi">应用中心</span><span class="hi">组织权限</span><span class="hi">系统管理</span><span class="hi">集成管理</span><span class="hi">运维管理</span>
+        </div>
+        <div class="perm-tags deny-only">
+          <span class="hi">普通员工</span><span>门户访问</span><span>公文办理</span><span>事务审批</span><span>通知查看</span><span>安全邮件</span>
+        </div>
+        <div class="perm-note grant-only">进入后台会记录一条「进入后台」类型的登录日志，可在 运维管理 › 日志管理 › 登录日志 中查询。</div>
+        <div class="perm-note deny-only">直接访问后台地址同样会被拦截并跳转回门户，权限校验在服务端完成。</div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<script>
+  var timer;
+  function toast(msg) {
+    var el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(timer); timer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-toast]');
+    if (t) { e.preventDefault(); toast(t.getAttribute('data-toast')); }
+    if (!e.target.closest('#userBtn')) document.getElementById('userMenu').classList.remove('open');
+  });
+  document.getElementById('userBtn').addEventListener('click', function () { document.getElementById('userMenu').classList.toggle('open'); });
+</script>
+</body>
+</html>

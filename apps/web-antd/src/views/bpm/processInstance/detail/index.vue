@@ -3,6 +3,7 @@ import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
 import type { SystemUserApi } from '#/api/system/user';
 
 import { nextTick, onMounted, ref, shallowRef, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { Page, useVbenModal } from '@vben/common-ui';
@@ -71,6 +72,7 @@ useFormCreate(); // 按需安装 form-create，需在渲染表单之前
 
 const { hasAccessByCodes } = useAccess();
 const { closeCurrentTab } = useTabs();
+const route = useRoute();
 
 const revisionTaskId = ref<string>(); // 退回修改中的任务编号：当前用户是修改人时，由后端返回
 const revisionId = ref<string>(); // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
@@ -265,8 +267,9 @@ async function handleResubmit() {
     message.success('重新提交成功，等待审批人继续审批');
     // 只有待办权限的修改人，提交后不能再查看该流程详情，所以关闭当前页，回到待办列表
     if (!hasAccessByCodes(['bpm:process-instance:query'])) {
+      const fromPortal = route.query.from === 'portal';
       await closeCurrentTab();
-      await router.push({ name: 'BpmTodoTask' });
+      await router.push(fromPortal ? '/portal/home' : { name: 'BpmTodoTask' });
       return;
     }
     // 刷新后，后端不再返回 revisionTaskId，切换回普通的操作栏
@@ -341,6 +344,9 @@ onMounted(async () => {
             @click="handlePrint"
           />
         </div>
+      </template>
+      <template v-if="route.query.from === 'portal'" #extra>
+        <Button @click="router.push('/portal/home')">返回门户</Button>
       </template>
 
       <div class="flex h-full flex-col">

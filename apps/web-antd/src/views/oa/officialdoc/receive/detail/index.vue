@@ -74,7 +74,7 @@ function handleProcessDetail() {
   }
   router.push({
     name: 'BpmProcessInstanceDetail',
-    query: { id: detail.value.processInstanceId },
+    query: { id: detail.value.processInstanceId, ...(route.path.startsWith('/portal/') ? { from: 'portal' } : {}) },
   });
 }
 
